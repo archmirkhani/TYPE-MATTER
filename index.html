@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TYPE MATTER — 글자의 물성</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=IBM+Plex+Mono:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;700&family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@300;400;700&family=Noto+Serif+KR:wght@400;700&family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cinematic, quiet, premium — a dark room where words become matter
+   IDEA: an installation: a black stage, a spotlight, and letters that fall like objects
+   PICTURE: the full-screen canvas and the growing mountain of letters
+   COLOUR and TYPE: #0B0B0D night, #F5F5F2 paper-white letters; Noto Serif KR title, Noto Sans KR interface
+   LAYOUT: canvas edge to edge, one floating charcoal toolbar at the top, nothing else */
+:root{color-scheme:dark;--bg:#0B0B0D;--ink:#F5F5F2;--bar:#17171A;--line:rgba(255,255,255,.09);--soft:rgba(245,245,242,.55);--mx:50%;--my:50%;--glow:rgba(245,245,242,.05);--vig:rgba(0,0,0,.55);
+  --ui:"Noto Sans KR","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:13px/1.4 var(--ui);-webkit-font-smoothing:antialiased}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#light{position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(520px circle at var(--mx) var(--my),var(--glow),transparent 70%),radial-gradient(ellipse 120% 90% at 50% 45%,transparent 55%,var(--vig) 100%)}
+#ta{position:fixed;left:0;top:0;width:2px;height:20px;opacity:0;border:0;padding:0;margin:0;resize:none;outline:0;font-size:16px;color:transparent;background:transparent;caret-color:transparent;pointer-events:none;overflow:hidden;z-index:0}
+
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;z-index:3;display:grid;place-content:center;text-align:center;pointer-events:none}
+#intro h1{margin:0;font:400 clamp(44px,9vw,132px)/1 "Noto Serif KR","Nanum Myeongjo",Georgia,serif;letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
+#intro h1 span{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(.35em) scale(1.04);animation:rise 1.5s cubic-bezier(.2,.7,.1,1) forwards}
+#intro h1 span.sp{width:.28em}
+@keyframes rise{to{opacity:1;filter:blur(0);transform:none}}
+#intro h1 span.in{opacity:1;filter:none;transform:none;animation:none}
+.sub{transition:opacity .6s ease}#intro.out .sub{opacity:0}
+#intro p{margin:22px 0 0;font:300 clamp(15px,1.6vw,19px)/1 var(--ui);letter-spacing:.32em;opacity:0;animation:fade 1.6s 1.3s ease forwards;color:var(--soft)}
+#intro small{display:block;margin-top:clamp(48px,9vh,96px);font:400 11px/1 "IBM Plex Mono",monospace;letter-spacing:.3em;opacity:0;animation:fade 1.2s 2.1s ease forwards,pulse 2.8s 3.3s ease-in-out infinite;color:var(--soft)}
+#intro small i{display:inline-block;width:1px;height:12px;background:currentColor;vertical-align:-2px;margin-left:10px;animation:blink 1.05s steps(1) infinite}
+@keyframes fade{to{opacity:1}}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}@keyframes blink{50%{opacity:0}}
+#intro.out h1 span{animation:none;filter:none;transition:transform 1.1s cubic-bezier(.55,0,.9,.6),opacity 1.1s ease-in;transform:translateY(var(--fy)) rotate(var(--fr));opacity:0}
+#intro.gone{display:none}
+
+/* ---------- toolbar ---------- */
+#bar{position:fixed;top:14px;left:50%;z-index:5;transform:translate(-50%,-14px);opacity:0;pointer-events:none;transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1);
+  display:flex;align-items:center;gap:1px;padding:5px 6px;background:color-mix(in srgb,var(--bar) 94%,transparent);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 18px 50px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none;color:#F5F5F2}
+#bar::-webkit-scrollbar{display:none}
+body.live #bar{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.sep{width:1px;height:20px;background:rgba(255,255,255,.1);margin:0 6px;flex:none}
+.b{position:relative;flex:none;display:flex;align-items:center;justify-content:center;gap:2px;height:34px;min-width:34px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:rgba(245,245,242,.74);cursor:pointer;font:13px/1 var(--ui);transition:background .16s,color .16s,transform .16s}
+.b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.b svg.cv{width:11px;height:11px;stroke-width:2;opacity:.55;margin-right:-3px}
+.b.dd{padding:0 6px 0 8px}
+.b:hover,.b[aria-expanded=true]{background:rgba(255,255,255,.075);color:#fff}
+.b:active{transform:scale(.95)}
+.b[aria-pressed=true]{background:rgba(255,255,255,.14);color:#fff}
+.b[aria-pressed=true]::after{content:"";position:absolute;bottom:3px;left:50%;width:3px;height:3px;border-radius:50%;background:#fff;transform:translateX(-50%)}
+.b:focus-visible,.mi:focus-visible,.seg button:focus-visible,.tg:focus-visible{outline:1.5px solid #fff;outline-offset:1px}
+.b.txt{font:700 15px/1 Georgia,"Noto Serif KR",serif;padding:0}
+.b.field{border:1px solid rgba(255,255,255,.1);background:#0F0F11;height:30px;margin:0 2px;justify-content:space-between;gap:8px;color:#F5F5F2;padding:0 7px 0 10px}
+.b.field span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:112px}
+#fontb{min-width:124px}#sizeb{min-width:60px;font:12px/1 "IBM Plex Mono",monospace}
+.b.arm{background:#F5F5F2;color:#0B0B0D}
+#tip{position:fixed;z-index:9;pointer-events:none;font:12px/1 var(--ui);padding:6px 8px;border-radius:6px;background:#050506;color:#fff;border:1px solid var(--line);opacity:0;transition:opacity .15s;white-space:nowrap}
+#tip.on{opacity:1}
+
+/* ---------- dropdown menus and panels ---------- */
+.menu,.pop{position:fixed;z-index:7;left:0;top:0;border-radius:12px;background:var(--bar);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.3);color:#F5F5F2;
+  opacity:0;visibility:hidden;transform:translateY(-5px);pointer-events:none;transition:opacity .18s,transform .18s,visibility 0s .18s}
+.menu.on,.pop.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .18s,transform .18s}
+.menu{min-width:210px;padding:6px;max-height:min(70vh,520px);overflow:auto}
+.mi{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:7px 10px;border:0;border-radius:8px;background:none;color:#EDEDEA;font:13px/1.3 var(--ui);text-align:left;cursor:pointer}
+.mi:hover{background:rgba(255,255,255,.08)}
+.mi:focus-visible{background:rgba(255,255,255,.08);outline-offset:-1px}
+.mi svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.mi small{display:block;color:rgba(245,245,242,.45);font:11px/1.3 var(--ui);margin-top:2px}
+.mi .ck{margin-left:auto;width:6px;height:6px;border-radius:50%;background:#fff;opacity:0;flex:none}
+.mi[aria-checked=true] .ck{opacity:1}
+.mh{padding:7px 10px 5px;font-size:11px;color:rgba(245,245,242,.45)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+.pop{min-width:250px;padding:14px}
+.pop h3{margin:0 0 10px;font:500 12px/1 var(--ui);color:rgba(245,245,242,.6)}
+.pop h4{margin:14px 0 6px;font:400 12px/1 var(--ui);color:rgba(245,245,242,.6)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+.row label{font-size:13px}
+input[type=color]{width:44px;height:28px;border:1px solid var(--line);border-radius:7px;background:none;padding:2px;cursor:pointer}
+.sw{display:flex;gap:8px;margin-top:12px}
+.sw button{flex:1;height:34px;border-radius:8px;border:1px solid var(--line);cursor:pointer;font:12px var(--ui)}
+input[type=range]{width:130px;accent-color:#F5F5F2}
+.tg{height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:#F5F5F2;font:12px var(--ui);cursor:pointer}
+.tg[aria-pressed=true]{background:#F5F5F2;color:#0B0B0D}
+.val{font:12px "IBM Plex Mono",monospace;color:rgba(245,245,242,.7);min-width:38px;text-align:right}
+.seg{display:flex;gap:3px;padding:3px;border-radius:9px;background:#0F0F11;border:1px solid var(--line)}
+.seg button{flex:1;display:grid;place-items:center;height:30px;min-width:36px;border:0;border-radius:6px;background:none;color:rgba(245,245,242,.7);font:12px var(--ui);cursor:pointer}
+.seg button:hover{color:#fff}
+.seg button[aria-pressed=true]{background:#F5F5F2;color:#0B0B0D}
+.seg svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#infop{width:min(350px,calc(100vw - 16px))}
+#infop ul{margin:0;padding:0 0 0 16px;font-size:12.5px;line-height:1.7;color:rgba(245,245,242,.82)}
+#infop b{font-weight:500;color:#fff}
+#infop p{margin:10px 0 0;font-size:11.5px;color:rgba(245,245,242,.5)}
+
+/* ---------- next stage ---------- */
+#nx{position:fixed;right:18px;bottom:16px;z-index:5;display:flex;align-items:center;gap:10px;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);
+  background:color-mix(in srgb,var(--bar) 90%,transparent);color:#F5F5F2;font:500 13px/1 var(--ui);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .6s,background .2s}
+body.live #nx{opacity:.8;pointer-events:auto}
+body.live #nx:hover{opacity:1;background:var(--bar)}
+body.live #nx[disabled]{opacity:.28;cursor:default}
+#nx svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#cnt{font:11px/1 "IBM Plex Mono",monospace;color:rgba(245,245,242,.5);font-variant-numeric:tabular-nums}
+#scale{position:fixed;right:26px;top:50%;z-index:4;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font:11px/1 var(--ui);color:var(--soft);opacity:0;transition:opacity .8s;pointer-events:none}
+#scale.on{opacity:1}#scale i{width:1px;height:38vh;background:linear-gradient(var(--soft),var(--ink));opacity:.7}
+
+/* ---------- stage 2: TYPE LAB ---------- */
+body.stage2 #bar{opacity:0!important;pointer-events:none!important;transform:translate(-50%,-14px)!important}
+body.stage2 #nx,body.stage2 #scale,body.stage2 .menu,body.stage2 .pop{opacity:0!important;pointer-events:none!important;visibility:hidden}
+#lab{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,4vh,44px);padding:76px max(4vw,16px) 36px;overflow-y:auto;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
+body.labopen #lab{opacity:1;visibility:visible;transition:opacity .8s ease}
+#lab header{text-align:center}
+#lab h2{margin:0;font:400 clamp(40px,7vw,96px)/1 "Noto Serif KR","Nanum Myeongjo",Georgia,serif;letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
+#lab h2 span{display:inline-block;opacity:0;filter:blur(12px);transform:translateY(.3em)}
+#lab h2 span.sp{width:.28em}
+body.labopen #lab h2 span{animation:rise 1.3s cubic-bezier(.2,.7,.1,1) forwards}
+#lab header p{margin:16px 0 0;font:300 15px/1 var(--ui);letter-spacing:.32em;color:var(--soft)}
+#labText{max-width:min(620px,90vw);margin:20px auto 0;font:13px/1.6 var(--ui);color:var(--soft);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;width:min(1080px,100%)}
+.cw{opacity:0;transform:translateY(22px)}
+body.labopen .cw{animation:cardIn .9s cubic-bezier(.2,.8,.2,1) forwards}
+body.labopen .cw:nth-child(1){animation-delay:.35s}body.labopen .cw:nth-child(2){animation-delay:.45s}body.labopen .cw:nth-child(3){animation-delay:.55s}body.labopen .cw:nth-child(4){animation-delay:.65s}
+@keyframes cardIn{to{opacity:1;transform:none}}
+.card{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:10px 10px 14px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--bar) 72%,transparent);color:var(--ink);cursor:pointer;font:inherit;
+  transition:border-color .25s,transform .35s cubic-bezier(.2,.8,.2,1),background .25s}
+.card:hover,.card:focus-visible{border-color:color-mix(in srgb,var(--ink) 40%,transparent);transform:translateY(-4px);outline:0}
+.card canvas{width:100%;aspect-ratio:4/5;border-radius:9px;display:block;border:1px solid var(--line)}
+.card .nm{margin-top:8px;font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.14em}
+.card .ko{font:500 15px/1.25 var(--ui)}
+.card .ds{font:12px/1.5 var(--ui);color:var(--soft)}
+#lab .foot{margin:0;font:12px/1 var(--ui);color:var(--soft)}
+.lb{height:36px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--bar) 82%,transparent);color:var(--ink);font:13px/1 var(--ui);cursor:pointer;transition:background .2s,border-color .2s}
+.lb:hover{border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+.lb:focus-visible{outline:1.5px solid var(--ink);outline-offset:2px}
+#toWrite{position:absolute;left:18px;top:16px}
+#hud{position:fixed;top:16px;left:18px;right:18px;z-index:5;display:flex;justify-content:space-between;align-items:center;opacity:0;pointer-events:none;transition:opacity .6s}
+body.stage2:not(.labopen) #hud{opacity:1}
+body.stage2:not(.labopen) #hud .lb{pointer-events:auto}
+#hud .hl{font:11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;color:var(--soft);padding:9px 11px;border-radius:9px;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(4px)}
+#hud .hl b{color:var(--ink);font-weight:500;margin-right:12px}
+#hud .hr{display:flex;gap:8px}
+#hint{position:fixed;left:50%;bottom:26px;z-index:5;transform:translateX(-50%);padding:8px 13px;border-radius:9px;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(4px);font:12.5px/1.4 var(--ui);color:var(--soft);opacity:0;transition:opacity .9s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#hint.on{opacity:1}
+#flash{position:fixed;inset:0;z-index:4;display:grid;place-content:center;pointer-events:none;font:400 clamp(36px,7vw,104px)/1 "Noto Serif KR","Nanum Myeongjo",Georgia,serif;letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+#flash span{display:inline-block;opacity:0}#flash span.sp{width:.28em}
+#flash.go span{animation:flash 1.9s cubic-bezier(.2,.7,.1,1) forwards}
+@keyframes flash{0%{opacity:0;filter:blur(12px);transform:translateY(.3em)}30%{opacity:1;filter:blur(0);transform:none}65%{opacity:1;filter:blur(0)}100%{opacity:0;filter:blur(10px);transform:translateY(-.25em)}}
+@media(max-width:820px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card canvas{aspect-ratio:4/3}#lab{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){#lab h2 span,.cw,#flash.go span{animation-duration:.01s!important;animation-delay:0s!important}}
+#toast{position:fixed;left:50%;bottom:28px;z-index:7;transform:translate(-50%,8px);padding:10px 16px;border-radius:10px;background:var(--bar);border:1px solid var(--line);color:#F5F5F2;font-size:13px;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#err{position:fixed;inset:0;display:none;place-content:center;text-align:center;z-index:8;color:var(--soft)}
+@media(max-width:700px){#bar{top:8px;justify-content:flex-start}.pop{left:8px!important;right:8px;min-width:0}}
+@media(prefers-reduced-motion:reduce){#intro h1 span,#intro p,#intro small{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="입력한 글자가 떨어져 쌓이는 캔버스"></canvas>
+<div id="light"></div>
+<textarea id="ta" aria-label="글자 입력" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+
+<div id="intro" aria-live="polite">
+  <h1 id="title" aria-label="TYPE MATTER"></h1>
+  <div class="sub"><p>글자의 물성</p>
+  <small>TYPE ANYTHING TO BEGIN<i></i></small></div>
+</div>
+
+<nav id="bar" aria-label="도구 모음">
+  <!-- 1 -->
+  <button class="b dd" id="newb" data-menu="m-new" data-tip="새 문서" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><svg class="cv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  <span class="sep"></span>
+  <!-- 2–6 -->
+  <button class="b tool" data-t="type" data-tip="입력" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg></button>
+  <button class="b tool" data-t="select" data-tip="선택 · 이동" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4.5 3.5l6.2 16.6 2.4-6.9 6.9-2.4z"/></svg></button>
+  <button class="b tool" data-t="magnet" data-tip="자석 — 끌어당기기" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/><path d="m5 8 4 4"/><path d="m12 15 4 4"/></svg></button>
+  <button class="b tool" data-t="hand" data-tip="손 — 밀기" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button>
+  <button class="b tool" data-t="erase" data-tip="지우개" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></button>
+  <span class="sep"></span>
+  <!-- 7 -->
+  <button class="b dd" id="exprb" data-menu="m-expr" data-tip="표정 — 글자의 성질" aria-haspopup="menu" aria-expanded="false" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg><svg class="cv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  <span class="sep"></span>
+  <!-- 8–10 -->
+  <button class="b field" id="fontb" data-menu="m-font" data-tip="글꼴" aria-haspopup="menu" aria-expanded="false"><span id="fontl">Open Sans</span><svg class="cv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  <button class="b field" id="sizeb" data-menu="m-size" data-tip="글자 크기" aria-haspopup="menu" aria-expanded="false"><span id="sizel">60</span><svg class="cv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  <button class="b txt" id="bold" data-tip="굵게" aria-pressed="false">B</button>
+  <span class="sep"></span>
+  <!-- 11–13 -->
+  <button class="b al" data-a="left" data-tip="왼쪽 정렬" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M21 6H3"/><path d="M15 12H3"/><path d="M17 18H3"/></svg></button>
+  <button class="b al" data-a="center" data-tip="가운데 정렬" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 6H3"/><path d="M17 12H7"/><path d="M19 18H5"/></svg></button>
+  <button class="b al" data-a="right" data-tip="오른쪽 정렬" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 6H3"/><path d="M21 12H9"/><path d="M21 18H7"/></svg></button>
+  <span class="sep"></span>
+  <!-- 14–17 -->
+  <button class="b" id="colb" data-menu="colp" data-tip="색상" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 2.5C6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1.1 0-.9.7-1.6 1.6-1.6h1.9c2.9 0 5.3-2.4 5.3-5.3C21.5 6.3 17.2 2.5 12 2.5z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="9.5" cy="7.2" r="1"/><circle cx="14" cy="6.5" r="1"/><circle cx="17.3" cy="10" r="1"/></svg></button>
+  <button class="b dd" id="addb" data-menu="m-add" data-tip="추가 도구" aria-haspopup="menu" aria-expanded="false" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg><svg class="cv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  <button class="b dd" id="inkb" data-menu="m-ink" data-tip="잉크 무게" aria-haspopup="menu" aria-expanded="false" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06z"/><path d="M10 2c1 .5 2 2 2 5"/></svg><svg class="cv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  <button class="b dd" id="gravb" data-menu="gravp" data-tip="중력" aria-haspopup="dialog" aria-expanded="false" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg><svg class="cv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  <span class="sep"></span>
+  <!-- 18–20 -->
+  <button class="b" id="trashb" data-tip="모두 지우기"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></button>
+  <button class="b" id="setb" data-menu="setp" data-tip="시뮬레이션 설정" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button class="b" id="infob" data-menu="infop" data-tip="사용 방법" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+</nav>
+
+<!-- dropdown menus -->
+<div class="menu" id="m-new" role="menu" aria-label="새 문서">
+  <button class="mi" role="menuitem" data-act="new"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg><span>새 작업<small>모두 지우고 처음 화면으로</small></span></button>
+  <button class="mi" role="menuitem" data-act="clear"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4h4"/></svg><span>캔버스 비우기<small>글자만 지우고 계속 쓰기</small></span></button>
+  <hr>
+  <button class="mi" role="menuitem" data-act="defaults"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>도구 설정 기본값<small>글자는 그대로 유지</small></span></button>
+</div>
+<div class="menu" id="m-expr" role="menu" aria-label="글자의 성질">
+  <div class="mh">글자의 성질 — 지금 있는 글자에도 적용</div>
+  <button class="mi" role="menuitemradio" data-b="normal" aria-checked="true"><span>기본<small>단단하고 조용한 낙하</small></span><i class="ck"></i></button>
+  <button class="mi" role="menuitemradio" data-b="bouncy" aria-checked="false"><span>통통<small>고무처럼 튀어 오름</small></span><i class="ck"></i></button>
+  <button class="mi" role="menuitemradio" data-b="ice" aria-checked="false"><span>미끌<small>얼음처럼 미끄러짐</small></span><i class="ck"></i></button>
+  <button class="mi" role="menuitemradio" data-b="clay" aria-checked="false"><span>끈적<small>점토처럼 붙어 쌓임</small></span><i class="ck"></i></button>
+  <button class="mi" role="menuitemradio" data-b="feather" aria-checked="false"><span>둥둥<small>깃털처럼 천천히 내려앉음</small></span><i class="ck"></i></button>
+</div>
+<div class="menu" id="m-font" role="menu" aria-label="글꼴"></div>
+<div class="menu" id="m-size" role="menu" aria-label="글자 크기" style="min-width:110px"></div>
+<div class="menu" id="m-add" role="menu" aria-label="추가 도구">
+  <div class="mh">추가 인터랙션</div>
+  <button class="mi" role="menuitemradio" data-t="blast" aria-checked="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 6V2M12 22v-4M6 12H2M22 12h-4M7.8 7.8 5 5M19 19l-2.8-2.8M7.8 16.2 5 19M19 5l-2.8 2.8"/></svg><span>Push · 밀어내기<small>클릭하면 충격파, 누르면 바람</small></span><i class="ck"></i></button>
+  <button class="mi" role="menuitemradio" data-t="vortex" aria-checked="false"><svg viewBox="0 0 24 24"><path d="M12 12a2 2 0 1 0 2 2 4 4 0 1 0-4-4 6 6 0 1 0 6 6 8 8 0 1 0-8-8"/></svg><span>Vortex · 소용돌이<small>누르고 있으면 회오리</small></span><i class="ck"></i></button>
+  <button class="mi" role="menuitemradio" data-t="wave" aria-checked="false"><svg viewBox="0 0 24 24"><path d="M2 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><path d="M2 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0" opacity=".5"/></svg><span>Wave · 파동<small>클릭한 곳에서 물결이 퍼짐</small></span><i class="ck"></i></button>
+</div>
+<div class="menu" id="m-ink" role="menu" aria-label="잉크 무게">
+  <div class="mh">잉크 무게 — 잉크 양으로 질량 계산</div>
+  <button class="mi" role="menuitem" data-ink="split"><svg viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M4.5 7.5h15"/><path d="M6.5 7.5 4 13.5h5zM17.5 7.5 15 13.5h5z"/></svg><span>무게로 나누기<small>무거운 글자는 가라앉고 가벼운 글자는 위로</small></span></button>
+  <button class="mi" role="menuitemcheckbox" data-ink="show" aria-checked="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>무게 보기<small>가벼운 글자를 흐리게 표시</small></span><i class="ck"></i></button>
+  <hr>
+  <button class="mi" role="menuitem" data-ink="reset"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4h4"/></svg><span>무게 초기화<small>모든 글자를 같은 밀도로</small></span></button>
+</div>
+
+<!-- panels -->
+<div class="pop" id="colp" role="dialog" aria-label="색상">
+  <h3>색상</h3>
+  <div class="row"><label for="cbg">배경</label><input type="color" id="cbg" value="#0b0b0d"></div>
+  <div class="row"><label for="cink">글자</label><input type="color" id="cink" value="#f5f5f2"></div>
+  <div class="sw">
+    <button data-bg="#0B0B0D" data-ink="#F5F5F2" style="background:#0B0B0D;color:#F5F5F2">밤</button>
+    <button data-bg="#F5F5F2" data-ink="#0B0B0D" style="background:#F5F5F2;color:#0B0B0D">종이</button>
+    <button data-bg="#14110F" data-ink="#E9DFC9" style="background:#14110F;color:#E9DFC9">먹</button>
+  </div>
+</div>
+<div class="pop" id="gravp" role="dialog" aria-label="중력">
+  <h3>중력</h3>
+  <h4>방향</h4>
+  <div class="seg" id="gdir">
+    <button data-gd="down" aria-pressed="true" aria-label="아래"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+    <button data-gd="up" aria-pressed="false" aria-label="위"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    <button data-gd="left" aria-pressed="false" aria-label="왼쪽"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <button data-gd="right" aria-pressed="false" aria-label="오른쪽"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+  <h4>세기</h4>
+  <div class="row" style="margin-top:0"><input type="range" id="gr" min="0.1" max="2" step="0.05" value="1" aria-label="중력 세기"><span class="val" id="gv">1.00</span></div>
+  <div class="row"><label>무중력</label><button class="tg" id="zg" aria-pressed="false">끄기</button></div>
+</div>
+<div class="pop" id="setp" role="dialog" aria-label="시뮬레이션 설정">
+  <h3>시뮬레이션 설정</h3>
+  <h4>물리 정밀도</h4>
+  <div class="seg" id="qual"><button data-q="fast" aria-pressed="false">빠르게</button><button data-q="balanced" aria-pressed="true">균형</button><button data-q="precise" aria-pressed="false">정밀</button></div>
+  <h4>도구 반경</h4>
+  <div class="row" style="margin-top:0"><input type="range" id="rad" min="0.5" max="2" step="0.05" value="1" aria-label="도구 반경"><span class="val" id="radv">1.00×</span></div>
+  <h4>움직이는 글자 한도</h4>
+  <div class="row" style="margin-top:0"><input type="range" id="live" min="300" max="1500" step="50" value="900" aria-label="움직이는 글자 한도"><span class="val" id="livev">900</span></div>
+  <div class="row"><label>조명 효과</label><button class="tg" id="lightb" aria-pressed="true">켜짐</button></div>
+</div>
+<div class="pop" id="infop" role="dialog" aria-label="사용 방법">
+  <h3>TYPE MATTER — 사용 방법</h3>
+  <ul>
+    <li><b>타이핑</b> — 글자가 물체가 되어 떨어집니다. Enter 줄바꿈, Backspace 지우기</li>
+    <li><b>입력 T</b> — 캔버스를 클릭해 글자가 나타날 위치 지정</li>
+    <li><b>선택</b> — 글자를 끌거나, 빈 곳을 드래그해 여러 글자 선택</li>
+    <li><b>자석</b> — 누르고 있으면 끌어당김 · <b>손</b> — 움직여서 밀기</li>
+    <li><b>지우개</b> — 클릭하거나 문질러 지우기</li>
+    <li><b>표정</b> — 통통 · 미끌 · 끈적 · 둥둥, 글자의 성질 바꾸기</li>
+    <li><b>＋</b> — 밀어내기 · 소용돌이 · 파동</li>
+    <li><b>사과</b> — 잉크 양으로 무게를 계산해 나누기</li>
+    <li><b>구름</b> — 중력 방향 · 세기 · 무중력</li>
+  </ul>
+  <p>Esc — 메뉴 닫기 · 글꼴과 크기는 새로 입력하는 글자에 적용됩니다</p>
+</div>
+<button id="nx" disabled>다음 단계 <span id="cnt">0</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+<section id="lab" aria-label="TYPE LAB — 글자 실험실">
+  <button class="lb" id="toWrite">← 쓰기로 돌아가기</button>
+  <header>
+    <h2 id="labTitle" aria-label="TYPE LAB"></h2>
+    <p>글자 실험실</p>
+    <div id="labText"></div>
+  </header>
+  <div class="cards">
+    <div class="cw"><button class="card" data-exp="wall"><canvas aria-hidden="true"></canvas><span class="nm">TEXT WALL</span><span class="ko">글자 벽</span><span class="ds">한쪽 끝에 빽빽한 벽으로 모이고, 마우스에 살짝 흔들립니다</span></button></div>
+    <div class="cw"><button class="card" data-exp="mountain"><canvas aria-hidden="true"></canvas><span class="nm">TEXT MOUNTAIN</span><span class="ko">글자 산</span><span class="ds">떠올랐다가 무너져 산이 됩니다. 밀고 흐트러뜨리세요</span></button></div>
+    <div class="cw"><button class="card" data-exp="void"><canvas aria-hidden="true"></canvas><span class="nm">TEXT VOID</span><span class="ko">글자 공허</span><span class="ds">글이 화면을 채우고, 마우스 주위로 어두운 구멍이 열립니다</span></button></div>
+    <div class="cw"><button class="card" data-exp="vortex"><canvas aria-hidden="true"></canvas><span class="nm">TEXT VORTEX</span><span class="ko">글자 소용돌이</span><span class="ds">글이 나선을 따라 돌고, 움직임과 클릭으로 회전이 바뀝니다</span></button></div>
+  </div>
+  <p class="foot" id="labFoot"></p>
+</section>
+<div id="hud"><div class="hl"><b>TYPE LAB</b><span id="hudName"></span></div><div class="hr"><button class="lb" id="toLab">← 실험실</button></div></div>
+<div id="hint" role="status"></div>
+<div id="flash" aria-hidden="true"></div>
+<div id="scale" aria-hidden="true"><span>가벼움</span><i></i><span>무거움</span></div>
+<div id="tip"></div>
+<div id="toast" role="status"></div>
+<div id="err">물리 엔진(Matter.js)을 불러오지 못했습니다.<br>인터넷 연결을 확인한 뒤 새로고침해 주세요.</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+if(!window.Matter){$('err').style.display='grid';$('intro').style.display='none';return}
+const {Engine,Composite,Bodies,Body,Sleeping,Events}=Matter;
+const cv=$('c'),ctx=cv.getContext('2d',{alpha:false}),ta=$('ta');
+const SC=document.createElement('canvas'),sx=SC.getContext('2d');   // layer of resting letters
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const STEP=1000/60;
+let W=innerWidth,H=innerHeight,DPR=Math.min(devicePixelRatio||1,2);
+
+/* ---------- style state ---------- */
+const FONTS={
+  open:'"Open Sans","Noto Sans KR","Vazirmatn","Apple SD Gothic Neo",sans-serif',
+  sans:'"Noto Sans KR","Vazirmatn","Apple SD Gothic Neo","Malgun Gothic",sans-serif',
+  serif:'"Noto Serif KR","Vazirmatn","AppleMyungjo","Batang",serif',
+  plex:'"IBM Plex Sans KR","Vazirmatn","Apple SD Gothic Neo",sans-serif',
+  classic:'"Nanum Myeongjo","Vazirmatn","AppleMyungjo",serif',
+  mono:'"IBM Plex Mono","IBM Plex Sans KR","Vazirmatn",monospace'};
+const FONT_NAMES={open:'Open Sans',sans:'Noto Sans KR',serif:'Noto Serif KR',plex:'IBM Plex Sans KR',classic:'Nanum Myeongjo',mono:'IBM Plex Mono'};
+const SIZES=[12,16,20,24,30,36,48,60,72,96];
+const DEF={font:'open',size:W<560?36:60};
+const BEHAV={normal:{f:.5,fs:.9,r:.04,air:.014},bouncy:{f:.25,fs:.4,r:.78,air:.01},ice:{f:.005,fs:.01,r:.05,air:.008},clay:{f:1,fs:2.5,r:0,air:.02},feather:{f:.3,fs:.5,r:.2,air:.07}};
+const S={font:DEF.font,size:DEF.size,weight:400,align:'left',tool:'type',bg:'#0B0B0D',ink:'#F5F5F2',gravity:1,zeroG:false,gdirKey:'down',gdir:{x:0,y:1},behavior:'normal',quality:'balanced',radius:1,liveMax:900,light:true,showWeight:false};
+
+/* ---------- physics world ---------- */
+const engine=Engine.create({enableSleeping:true,positionIterations:6,velocityIterations:4,constraintIterations:2});
+const world=engine.world;
+const gStep=()=>{const k=engine.gravity.scale*STEP*STEP;return{x:engine.gravity.x*k,y:engine.gravity.y*k}};
+function setEngineGravity(v){engine.gravity.x=S.gdir.x*v;engine.gravity.y=S.gdir.y*v}
+function applyGravity(){if(!split)setEngineGravity(S.zeroG?0:S.gravity);for(const L of letters){unfreeze(L);wake(L.body)}}
+const WT=800,wallOpt={isStatic:true,friction:.7,frictionStatic:1,restitution:0,label:'wall'};
+const floor=Bodies.rectangle(0,0,60000,WT,wallOpt),lwall=Bodies.rectangle(0,0,WT,60000,wallOpt),rwall=Bodies.rectangle(0,0,WT,60000,wallOpt),ceil=Bodies.rectangle(0,0,60000,WT,wallOpt);
+Composite.add(world,[floor,lwall,rwall,ceil]);
+function placeWalls(){
+  Body.setPosition(floor,{x:W/2,y:H+WT/2});Body.setPosition(lwall,{x:-WT/2,y:H/2});Body.setPosition(rwall,{x:W+WT/2,y:H/2});
+  Body.setPosition(ceil,{x:W/2,y:-WT/2});   // top edge: catches letters when gravity points up
+}
+
+/* ---------- glyph sprites (tight ink box = physical body) ---------- */
+const mc=document.createElement('canvas').getContext('2d');
+let sprites=new Map();
+const fontStr=st=>`${st.weight} ${st.size}px ${FONTS[st.font]}`;
+function sprite(ch,st){
+  const key=ch+'\u0001'+st.font+st.size+st.weight;let s=sprites.get(key);if(s)return s;
+  const f=fontStr(st);mc.font=f;const m=mc.measureText(ch);
+  const l=m.actualBoundingBoxLeft||0,r=m.actualBoundingBoxRight||m.width,a=m.actualBoundingBoxAscent||st.size*.72,d=m.actualBoundingBoxDescent||0;
+  const bw=Math.max(l+r,2),bh=Math.max(a+d,2),pad=2,c=document.createElement('canvas');
+  c.width=Math.ceil((bw+pad*2)*DPR);c.height=Math.ceil((bh+pad*2)*DPR);
+  const x=c.getContext('2d');x.scale(DPR,DPR);x.font=f;x.fillStyle=S.ink;x.fillText(ch,pad+l,pad+a);
+  s={c,l,r,a,d,w:Math.max(bw,3),h:Math.max(bh,3),adv:m.width};sprites.set(key,s);return s;
+}
+function resetSprites(){sprites=new Map();staticDirty=true}
+
+/* ---------- glyph shape + ink: rendered off-screen, ink pixels counted, filled area merged into a few rectangles ---------- */
+const rc=document.createElement('canvas'),rx=rc.getContext('2d',{willReadFrequently:true});
+let shapes=new Map();
+const MAXPARTS=8,DENS=.0016;
+function shape(ch,st){
+  const key=ch+'\u0001'+st.font+st.size+st.weight;let sh=shapes.get(key);if(sh)return sh;
+  const sp=sprite(ch,st),K=2,pad=2,bw=sp.w,bh=sp.h,PW=Math.ceil((bw+pad*2)*K),PH=Math.ceil((bh+pad*2)*K);
+  rc.width=PW;rc.height=PH;rx.setTransform(K,0,0,K,0,0);rx.font=fontStr(st);rx.fillStyle='#000';rx.fillText(ch,pad+sp.l,pad+sp.a);
+  const d=rx.getImageData(0,0,PW,PH).data,al=new Float32Array(PW*PH);let ink=0;
+  for(let i=0;i<al.length;i++){const a=d[i*4+3]/255;al[i]=a;ink+=a}
+  ink/=K*K;                                   // ink area in CSS px²
+  let parts=[],cs=Math.max(2,st.size/7);
+  for(let tries=0;tries<5;tries++){
+    const cols=Math.max(1,Math.ceil(bw/cs)),rows=Math.max(1,Math.ceil(bh/cs)),g=new Uint8Array(cols*rows);
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      const x0=Math.floor((pad+c*cs)*K),x1=Math.min(PW,Math.ceil((pad+Math.min(bw,(c+1)*cs))*K)),y0=Math.floor((pad+r*cs)*K),y1=Math.min(PH,Math.ceil((pad+Math.min(bh,(r+1)*cs))*K));
+      let s=0,n=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){s+=al[y*PW+x];n++}
+      g[r*cols+c]=n&&s/n>.26?1:0}
+    const used=new Uint8Array(cols*rows),rects=[];
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const i=r*cols+c;if(!g[i]||used[i])continue;
+      let w=1;while(c+w<cols&&g[i+w]&&!used[i+w])w++;
+      let h=1;grow:while(r+h<rows){for(let k=0;k<w;k++){const j=(r+h)*cols+c+k;if(!g[j]||used[j])break grow}h++}
+      for(let y=0;y<h;y++)for(let k=0;k<w;k++)used[(r+y)*cols+c+k]=1;
+      const px=c*cs,py=r*cs,pw=Math.min(bw,(c+w)*cs)-px,ph=Math.min(bh,(r+h)*cs)-py;
+      rects.push({x:px+pw/2-bw/2,y:py+ph/2-bh/2,w:Math.max(pw,1.5),h:Math.max(ph,1.5)})}
+    parts=rects;if(rects.length<=MAXPARTS)break;cs*=1.3;
+  }
+  if(!parts.length)parts=[{x:0,y:0,w:bw,h:bh}];
+  sh={parts,ink:Math.max(ink,1),w:bw,h:bh};shapes.set(key,sh);return sh;
+}
+if(document.fonts){const rf=()=>{resetSprites();shapes=new Map()};document.fonts.addEventListener('loadingdone',rf);document.fonts.ready.then(rf)}
+
+/* ---------- letter store (kept for later stages) ---------- */
+const letters=[];   // {id,char,seq,line,born,body,w,h,style,st(resting),frozen}
+const seq=[];       // typed stream {t:'c'|'s'|'n',id?,pen}
+let nextId=1,staticDirty=true;
+const margin=()=>Math.max(28,W*.06),penTop=()=>Math.max(120,H*.2);
+let pen={lineW:0,line:0,ox:null,y:penTop()};
+const fading=[];
+let started=false;
+
+function caretX(adv){
+  const m=margin();
+  if(S.align==='center')return W/2+(pen.lineW-(adv||0))/2;
+  if(S.align==='right')return W-m-(adv||0);
+  return (pen.ox??m)+pen.lineW;
+}
+function wake(b){if(b.isSleeping)Sleeping.set(b,false)}
+function unfreeze(L){if(L.frozen){Body.setStatic(L.body,false);L.frozen=false}}
+let inkMode=false,inkLo=1,inkHi=2,inkMed=1;
+const mnOf=ink=>clamp((ink-inkLo)/Math.max(1,inkHi-inkLo),0,1);
+const baseAir=L=>BEHAV[S.behavior].air+(inkMode?Math.pow(1-L.mn,1.5)*.03:0);
+function makeBody(ch,st,x,y,angle){
+  // x,y = centre of the glyph's ink box; the body's own position becomes the centre of mass of its parts
+  const sh=shape(ch,st),B=BEHAV[S.behavior],opt={friction:B.f,frictionStatic:B.fs,frictionAir:B.air,restitution:B.r,density:.0012,sleepThreshold:40,slop:.04,label:'letter'};
+  let body;
+  if(sh.parts.length===1){const p=sh.parts[0];body=Bodies.rectangle(x+p.x,y+p.y,p.w,p.h,opt)}
+  else body=Body.create(Object.assign({parts:sh.parts.map(p=>Bodies.rectangle(x+p.x,y+p.y,p.w,p.h,{density:opt.density,slop:opt.slop}))},opt));
+  body.plugin.off={x:body.position.x-x,y:body.position.y-y};body.plugin.m0=body.mass;
+  if(inkMode)Body.setMass(body,sh.ink*DENS);
+  if(angle)Body.setAngle(body,angle);
+  return body;
+}
+function letterFrom(body,o){
+  const L=Object.assign({body,st:false,frozen:false,off:body.plugin.off,ink:shape(o.char,o.style).ink},o);
+  L.mn=mnOf(L.ink);L.mf=clamp(Math.sqrt(inkMed/L.ink),.5,1.8);
+  if(inkMode)body.frictionAir=baseAir(L);
+  body.plugin.letter=L;return L;
+}
+function addLetter(ch){
+  const st={font:S.font,size:S.size,weight:S.weight},sp=sprite(ch,st),m=margin();
+  if(pen.lineW+sp.adv>W-2*m||(S.align==='left'&&(pen.ox??m)+pen.lineW+sp.adv>W-m)){pen.lineW=0;pen.line++;if(S.align==='left')pen.ox=null}
+  const x0=caretX(sp.adv);
+  let cx=x0+(sp.r-sp.l)/2,cy=pen.y+(sp.d-sp.a)/2;
+  if(S.gdirKey==='down'&&!S.zeroG){   // never spawn inside the pile
+    let top=Infinity;const a=cx-sp.w/2-2,b=cx+sp.w/2+2;
+    for(const L of letters){const bb=L.body.bounds;if(bb.max.x>a&&bb.min.x<b&&bb.max.y>cy-sp.h&&bb.min.y<top)top=bb.min.y}
+    if(top<cy+sp.h/2+1)cy=top-sp.h/2-1;
+  }
+  cy=Math.max(cy,sp.h/2+2);
+  const body=makeBody(ch,st,cx,cy,0);
+  const v0=S.zeroG?0:.6;Body.setVelocity(body,{x:(Math.random()-.5)*.4+S.gdir.x*v0,y:S.gdir.y*v0});
+  Body.setAngularVelocity(body,(Math.random()-.5)*.02);
+  const L=letterFrom(body,{id:nextId++,char:ch,seq:seq.length,line:pen.line,born:Date.now(),w:sp.w,h:sp.h,style:st});
+  Composite.add(world,body);letters.push(L);
+  seq.push({t:'c',id:L.id,pen:{...pen}});pen.lineW+=sp.adv;
+}
+function addSpace(){seq.push({t:'s',pen:{...pen}});pen.lineW+=sprite(' ',S).adv||S.size*.28}
+function addNewline(){seq.push({t:'n',pen:{...pen}});pen.lineW=0;pen.line++;if(S.align==='left')pen.ox=null;begin();count()}
+function typeChar(ch){
+  if(ch==='\n'||ch==='\r')addNewline();else if(/\s/.test(ch))addSpace();else addLetter(ch);
+  begin();
+}
+function wakeAround(x,y,r){for(const L of letters){const p=L.body.position;if(Math.abs(p.x-x)<r&&p.y<y+r){unfreeze(L);wake(L.body)}}}
+function removeLetter(L,quiet){
+  const i=letters.indexOf(L);if(i<0)return;
+  const b=L.body;Composite.remove(world,b);letters.splice(i,1);sel.delete(L);
+  fading.push({L,x:b.position.x,y:b.position.y,a:b.angle,t:performance.now()});
+  const e=seq.find(e=>e.id===L.id);if(e)e.erased=true;
+  if(L.st)staticDirty=true;
+  if(!quiet)wakeAround(b.position.x,b.position.y,Math.max(L.w,L.h)*2.5);
+}
+function backspace(){
+  while(seq.length){
+    const e=seq.pop();pen={...e.pen};
+    if(e.t!=='c')break;
+    if(e.erased)continue;
+    const L=letters.find(L=>L.id===e.id);if(L)removeLetter(L);break;
+  }
+  count();
+}
+function clearAll(){
+  for(const L of letters)Composite.remove(world,L.body);
+  if(split){split=null;applyGravityQuiet();syncInkBtn()}
+  waves.length=0;
+  letters.length=0;seq.length=0;sel.clear();fading.length=0;pen={lineW:0,line:0,ox:null,y:penTop()};staticDirty=true;count();
+}
+function count(){
+  $('cnt').textContent=letters.length.toLocaleString('ko-KR');
+  $('nx').disabled=!letters.length;
+  moveTA();
+}
+
+/* ---------- intro ---------- */
+const title='TYPE MATTER';
+function buildTitle(){const h=$('title');h.innerHTML=[...title].map((c,i)=>c===' '?'<span class="sp in"> </span>':`<span style="animation-delay:${.15+i*.07}s">${c}</span>`).join('');
+  h.querySelectorAll('span').forEach(s=>s.addEventListener('animationend',()=>s.classList.add('in'),{once:true}))}
+buildTitle();
+function begin(){
+  if(started)return;started=true;
+  const intro=$('intro');
+  intro.querySelectorAll('h1 span').forEach(s=>s.classList.add('in'));intro.offsetHeight;
+  intro.querySelectorAll('h1 span').forEach((s,i)=>{s.style.setProperty('--fy',(55+Math.random()*30)+'vh');s.style.setProperty('--fr',((Math.random()-.5)*70)+'deg');s.style.transitionDelay=(i*.035)+'s'});
+  intro.classList.add('out');
+  setTimeout(()=>{if(started)intro.classList.add('gone')},1600);
+  setTimeout(()=>document.body.classList.add('live'),350);
+}
+function replayIntro(){
+  started=false;document.body.classList.remove('live');
+  const intro=$('intro');intro.classList.remove('out','gone');
+  buildTitle();
+  intro.querySelectorAll('p,small').forEach(e=>{e.style.animation='none';e.offsetHeight;e.style.animation=''});
+}
+
+/* ---------- typing: hidden textarea (Korean IME safe) ---------- */
+let composing=false,comp='',done=0;
+function sync(){
+  if(stage!==1){ta.value='';done=0;return}
+  const v=ta.value,upto=v.length-(composing?comp.length:0);
+  for(let i=done;i<upto;i++)typeChar(v[i]);
+  done=Math.max(done,upto);
+  if(!composing){ta.value='';done=0}
+  count();
+}
+ta.addEventListener('compositionstart',()=>{composing=true;comp='';begin()});
+ta.addEventListener('compositionupdate',e=>{comp=e.data||'';sync()});
+ta.addEventListener('compositionend',()=>{composing=false;comp='';setTimeout(sync,0)});
+ta.addEventListener('input',()=>{if(!composing)sync()});
+ta.addEventListener('keydown',e=>{
+  if(stage!==1)return;
+  if(e.isComposing||e.keyCode===229)return;
+  if(e.key==='Enter'){e.preventDefault();addNewline()}
+  else if(e.key==='Backspace'&&!ta.value){e.preventDefault();backspace()}
+  else if(e.key==='Tab')e.preventDefault();
+  else if(e.key==='Escape'){sel.clear();closePanels()}
+});
+function moveTA(){ta.style.transform=`translate(${caretX(0)}px,${pen.y-S.size}px)`}
+function focusTA(){if(document.activeElement!==ta)ta.focus({preventScroll:true})}
+addEventListener('keydown',e=>{
+  const t=e.target;
+  if(stage===2){   // the lab: keys choose and leave experiments, they never type
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.key==='Escape'){e.preventDefault();if(labOpen){if(exp)closeLab()}else enterLab();return}
+    if(labOpen&&e.key.length===1&&'1234'.includes(e.key)){e.preventDefault();startExp(ORDER[+e.key-1]);return}
+    if(e.key.length===1&&e.key!==' ')e.preventDefault();
+    return;
+  }
+  if(t===ta||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='Escape'){sel.clear();const was=openId;closePanels();if(was)focusTA();return}
+  // focus is in the toolbar, a menu or a panel: keys operate the interface and never become letters
+  if(t.closest&&t.closest('#bar,.menu,.pop,#nx')){menuKeys(e);if(e.key.length===1&&e.key!==' ')e.preventDefault();return}
+  if(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='BUTTON')return;
+  if(e.key.length===1||e.key==='Enter'||e.key==='Backspace'||e.key==='Process'){
+    focusTA();
+    if(e.key==='Enter'){e.preventDefault();addNewline()}else if(e.key==='Backspace'){e.preventDefault();backspace()}
+  }
+});
+
+/* ---------- pointer & tools ---------- */
+const M={x:-999,y:-999,lx:0,ly:0,vx:0,vy:0,on:false,down:false,sw:1,fresh:true};
+const sel=new Set();let drag=null,marquee=null;
+const PUSH_R=()=>clamp(Math.min(W,H)*.12,80,140)*S.radius,ATT_R=()=>clamp(Math.min(W,H)*.2,130,230)*S.radius,ERASE_R=()=>Math.max(14,S.size*.35)*S.radius;
+function hit(x,y){
+  for(let i=letters.length-1;i>=0;i--){const L=letters[i],b=L.body,dx=x-b.position.x,dy=y-b.position.y;
+    if(Math.abs(dx)>L.w+L.h||Math.abs(dy)>L.w+L.h)continue;
+    const c=Math.cos(-b.angle),s=Math.sin(-b.angle),lx=dx*c-dy*s,ly=dx*s+dy*c;
+    if(Math.abs(lx+L.off.x)<=L.w/2+3&&Math.abs(ly+L.off.y)<=L.h/2+3)return L}
+  return null;
+}
+function eraseAt(x,y){
+  const r=ERASE_R();
+  for(let i=letters.length-1;i>=0;i--){const L=letters[i],p=L.body.position,rr=r+Math.min(L.w,L.h)*.4;
+    if((p.x-x)**2+(p.y-y)**2<rr*rr)removeLetter(L)}
+  count();
+}
+function startDrag(L){
+  const group=sel.has(L)&&sel.size>1?[...sel]:[L];
+  if(!sel.has(L)){sel.clear();sel.add(L)}
+  drag=group.map(G=>{unfreeze(G);wake(G.body);return{L:G,ox:G.body.position.x-M.x,oy:G.body.position.y-M.y}});
+}
+/* ---------- Ink Weight: analyse every letter's ink, give it that mass, then let weight sort the pile ---------- */
+let split=null,sa=0;
+const LIFT=50,WEIGH=330;
+function analyzeInk(){
+  inkMode=true;if(!letters.length)return;
+  for(const L of letters)L.ink=shape(L.char,L.style).ink;
+  const sorted=letters.map(L=>L.ink).sort((a,b)=>a-b),q=p=>sorted[Math.min(sorted.length-1,Math.floor(p*(sorted.length-1)))];
+  inkLo=q(.05);inkHi=Math.max(q(.95),inkLo+1);inkMed=q(.5);
+  for(const L of letters){const b=L.body;Body.setMass(b,L.ink*DENS);L.mn=mnOf(L.ink);L.mf=clamp(Math.sqrt(inkMed/L.ink),.5,1.8);b.frictionAir=baseAir(L)}
+}
+function resetInk(){
+  inkMode=false;setShowWeight(false);
+  for(const L of letters){const b=L.body;Body.setMass(b,b.plugin.m0||b.mass);L.mn=.5;L.mf=1;b.frictionAir=baseAir(L);unfreeze(L);wake(b)}
+}
+function massSplit(){
+  if(split||!letters.length)return;
+  analyzeInk();
+  let heavy=letters[0],light=letters[0];const k=H/900,gd=S.gdir,px=-gd.y,py=gd.x;
+  for(const L of letters){
+    const b=L.body;unfreeze(L);wake(b);
+    if(L.ink>heavy.ink)heavy=L;if(L.ink<light.ink)light=L;
+    b.frictionAir=.035;
+    const up=(7+Math.random()*9)*k,side=(Math.random()-.5)*4+((b.position.x-W/2)/W*px+(b.position.y-H/2)/H*py)*3;
+    Body.setVelocity(b,{x:-gd.x*up+px*side,y:-gd.y*up+py*side});
+    Body.setAngularVelocity(b,(Math.random()-.5)*.22);
+  }
+  setEngineGravity(0);split={t:0};sel.clear();drag=null;syncInkBtn();
+  toast(`잉크 분석 — 가장 무거운 ‘${heavy.char}’ ${Math.round(heavy.ink)}px² · 가장 가벼운 ‘${light.char}’ ${Math.round(light.ink)}px²`);
+}
+function splitStep(){
+  const t=++split.t,gd=S.gdir,px=-gd.y,py=gd.x;
+  if(t===LIFT){setEngineGravity(S.zeroG?.8:Math.max(S.gravity,.5));
+    for(const L of letters)L.body.frictionAir=.008+Math.pow(1-L.mn,1.6)*.11}   // light letters meet more air: feather vs stone
+  if(t>LIFT){
+    const fade=t>WEIGH-60?(WEIGH-t)/60:1,half=Math.abs(px)*W/2+Math.abs(py)*H/2;
+    for(const L of letters){const b=L.body;if(b.isSleeping||b.isStatic)continue;
+      const c=((b.position.x-W/2)*px+(b.position.y-H/2)*py)/half,lt=(1-L.mn)**2,hv=L.mn**2,dv=(lt*.07*Math.sign(c)*(.3+Math.abs(c))-hv*.06*c)*fade;
+      Body.setVelocity(b,{x:b.velocity.x+px*dv,y:b.velocity.y+py*dv})}
+  }
+  if(t>=WEIGH){for(const L of letters)L.body.frictionAir=baseAir(L);applyGravityQuiet();split=null;syncInkBtn()}
+}
+function applyGravityQuiet(){setEngineGravity(S.zeroG?0:S.gravity)}
+const waves=[];let waveTick=0;
+function burst(x,y){
+  const R2=PUSH_R()*2.2,gd=S.gdir;
+  for(const L of letters){const b=L.body,dx=b.position.x-x,dy=b.position.y-y,d=Math.hypot(dx,dy)+.01;
+    if(d<R2){const t=1-d/R2,p=(13*t+2)*(L.mf||1);unfreeze(L);wake(b);
+      Body.setVelocity(b,{x:b.velocity.x+dx/d*p-gd.x*4*t,y:b.velocity.y+dy/d*p-gd.y*4*t});Body.setAngularVelocity(b,(Math.random()-.5)*.5*t)}}
+}
+function addWave(x,y){waves.push({x,y,r:0,max:Math.hypot(W,H)*.75,hit:new Set()})}
+Events.on(engine,'beforeUpdate',()=>{
+  if(split)splitStep();
+  if(mt)mountainStep();
+  const tool=S.tool,mvs=Math.hypot(M.vx,M.vy),g=gStep();
+  if(drag){for(const d of drag){const b=d.L.body;if(!letters.includes(d.L))continue;wake(b);
+    let vx=(M.x+d.ox-b.position.x)*.3,vy=(M.y+d.oy-b.position.y)*.3;const s=Math.hypot(vx,vy);if(s>35){vx*=35/s;vy*=35/s}
+    Body.setVelocity(b,{x:vx-g.x,y:vy-g.y});Body.setAngularVelocity(b,b.angularVelocity*.8)}}
+  // wave: a ring that travels outward and kicks each letter once as it passes
+  if(tool==='wave'&&M.down&&++waveTick%24===0)addWave(M.x,M.y);
+  for(let i=waves.length-1;i>=0;i--){const w=waves[i];w.r+=12;if(w.r>w.max){waves.splice(i,1);continue}
+    const s=1-w.r/w.max*.75;
+    for(const L of letters){if(w.hit.has(L))continue;const b=L.body,dx=b.position.x-w.x,dy=b.position.y-w.y,d=Math.hypot(dx,dy)+.01;
+      if(Math.abs(d-w.r)<26){w.hit.add(L);unfreeze(L);wake(b);const p=5.5*s*(L.mf||1);
+        Body.setVelocity(b,{x:b.velocity.x+dx/d*p-S.gdir.x*4*s,y:b.velocity.y+dy/d*p-S.gdir.y*4*s});Body.setAngularVelocity(b,b.angularVelocity+(Math.random()-.5)*.2*s)}}}
+  const hand=tool==='hand'&&M.on,magnet=tool==='magnet'&&M.down,vortex=tool==='vortex'&&M.down,wind=tool==='blast'&&M.down;
+  if(hand||magnet||vortex||wind){
+    const R=hand?PUSH_R()*(M.down?1.35:1):wind?PUSH_R()*1.6:ATT_R(),RF=PUSH_R()*1.5,R2=Math.max(R,hand?RF:0)**2;
+    for(const L of letters){
+      const b=L.body,dx=b.position.x-M.x,dy=b.position.y-M.y,d2=dx*dx+dy*dy;if(d2>=R2)continue;
+      const d=Math.sqrt(d2)+.01,nx=dx/d,ny=dy/d,mf=L.mf||1;let vx=b.velocity.x,vy=b.velocity.y,av=b.angularVelocity,hitF=false;
+      if(magnet&&d<R){const t=1-d/R,f=1.35*(.3+.7*t)*mf;vx-=nx*f+ny*f*.28*M.sw+g.x*.9;vy-=ny*f-nx*f*.28*M.sw+g.y*.9;vx*=.93;vy*=.93;hitF=true}
+      if(vortex&&d<R){const t=1-d/R,f=1.25*t*mf;vx+=-ny*f*M.sw-nx*.3*t-g.x*.95*t;vy+=nx*f*M.sw-ny*.3*t-g.y*.95*t;vx*=.97;vy*=.97;av+=.015*t*M.sw;hitF=true}
+      if(wind&&d<R){const t=1-d/R,p=.55*t*mf;vx+=nx*p;vy+=ny*p;hitF=true}
+      if(hand){
+        if(d<R){const t=1-d/R,p=((M.down?3.4:2.3)*t*t+.5*t)*mf;vx+=nx*p;vy+=ny*p;av+=(Math.random()-.5)*.03*t;hitF=true}
+        if(mvs>1.2&&d<RF){const t=1-d/RF,w=Math.min(.6,.42*t*t*mf);vx+=(M.vx-vx)*w;vy+=(M.vy-vy)*w;av+=(dx*M.vy-dy*M.vx)/d*t*.003;hitF=true}
+      }
+      if(hitF){unfreeze(L);wake(b);Body.setVelocity(b,{x:vx,y:vy});Body.setAngularVelocity(b,clamp(av,-.45,.45))}
+    }
+  }
+  for(const L of letters){const b=L.body;if(!b.isSleeping&&!b.isStatic){const s2=b.velocity.x**2+b.velocity.y**2;if(s2>900){const k=30/Math.sqrt(s2);Body.setVelocity(b,{x:b.velocity.x*k,y:b.velocity.y*k})}}}
+});
+let lp=null,dn=null;
+cv.addEventListener('pointermove',e=>{
+  M.x=e.clientX;M.y=e.clientY;if(!M.on){M.on=true;M.fresh=true}
+  document.documentElement.style.setProperty('--mx',M.x+'px');document.documentElement.style.setProperty('--my',M.y+'px');
+  if(lp&&dn&&Math.hypot(M.x-dn[0],M.y-dn[1])>12){clearTimeout(lp);lp=null}
+  if(M.down&&S.tool==='erase'&&stage===1)eraseAt(M.x,M.y);
+  if(marquee){marquee.x1=M.x;marquee.y1=M.y}
+});
+cv.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(stage===2){labDown(e);return}
+  closePanels();M.x=e.clientX;M.y=e.clientY;M.on=true;M.sw=Math.random()<.5?-1:1;focusTA();
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  const tool=S.tool;
+  if(tool==='type'){pen.y=clamp(M.y,70,H-40);if(S.align==='left'){pen.ox=clamp(M.x,margin(),W-margin()-S.size);pen.lineW=0}moveTA();return}
+  if(tool==='select'){const L=hit(M.x,M.y);M.down=true;if(L)startDrag(L);else{sel.clear();marquee={x0:M.x,y0:M.y,x1:M.x,y1:M.y}}return}
+  if(tool==='erase'){M.down=true;eraseAt(M.x,M.y);return}
+  if(tool==='blast')burst(M.x,M.y);
+  if(tool==='wave'){addWave(M.x,M.y);waveTick=0}
+  if(e.pointerType==='mouse'||tool!=='hand')M.down=true;
+  else{M.fresh=true;dn=[M.x,M.y];lp=setTimeout(()=>{M.down=true;lp=null},230)}
+});
+function up(e){
+  if(stage===2&&exp==='vortex'&&M.down&&performance.now()-downT<230&&Math.hypot(M.x-downX,M.y-downY)<8)V.dir*=-1;   // a click flips the spin
+  M.down=false;clearTimeout(lp);lp=null;drag=null;
+  if(marquee){const x0=Math.min(marquee.x0,marquee.x1),x1=Math.max(marquee.x0,marquee.x1),y0=Math.min(marquee.y0,marquee.y1),y1=Math.max(marquee.y0,marquee.y1);
+    if(x1-x0>4||y1-y0>4)for(const L of letters){const p=L.body.position;if(p.x>=x0&&p.x<=x1&&p.y>=y0&&p.y<=y1)sel.add(L)}
+    marquee=null}
+  if(e&&e.pointerType!=='mouse')M.on=false;
+}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!M.down)M.on=false});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- render ---------- */
+function drawLetter(c,L,x,y,a,alpha){
+  const s=sprite(L.char,L.style),co=Math.cos(a),sn=Math.sin(a);
+  c.setTransform(co,sn,-sn,co,x*DPR,y*DPR);
+  if(alpha!==undefined)c.globalAlpha=alpha;
+  c.drawImage(s.c,-s.c.width/2-L.off.x*DPR,-s.c.height/2-L.off.y*DPR);
+  if(alpha!==undefined)c.globalAlpha=1;
+}
+function drawStatic(){
+  sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,SC.width,SC.height);
+  for(const L of letters)if(L.st){const b=L.body;drawLetter(sx,L,b.position.x,b.position.y,b.angle)}
+  staticDirty=false;
+}
+function cursor(now){
+  if(!M.on)return;
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.strokeStyle=S.ink;ctx.lineWidth=1;ctx.beginPath();
+  const t=S.tool,x=M.x,y=M.y;
+  if(t==='type'){ctx.moveTo(x,y-9);ctx.lineTo(x,y+9);ctx.moveTo(x-4,y-9);ctx.lineTo(x+4,y-9);ctx.moveTo(x-4,y+9);ctx.lineTo(x+4,y+9)}
+  else if(t==='select'){ctx.moveTo(x-6,y);ctx.lineTo(x+6,y);ctx.moveTo(x,y-6);ctx.lineTo(x,y+6)}
+  else{const r=t==='hand'?PUSH_R()*(M.down?1.35:1):t==='magnet'||t==='vortex'?ATT_R()*(M.down?1:.25):t==='blast'?PUSH_R()*(M.down?1.6:.4):t==='wave'?12:ERASE_R();
+    ctx.globalAlpha=t==='erase'||t==='wave'?.8:.22;ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;ctx.beginPath();
+    ctx.moveTo(x-4,y);ctx.lineTo(x+4,y);ctx.moveTo(x,y-4);ctx.lineTo(x,y+4)}
+  ctx.stroke();
+}
+function draw(now){
+  // resting letters change rarely: they live on their own layer
+  for(const L of letters){const r=L.body.isSleeping||L.body.isStatic;if(r!==L.st){L.st=r;staticDirty=true}}
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=bgFill();ctx.fillRect(0,0,cv.width,cv.height);
+  if(sa>0){   // weights visible: light letters dim, heavy stay bright
+    for(const L of letters){const b=L.body,p=b.position;if(p.y<-80||p.y>H+80)continue;drawLetter(ctx,L,p.x,p.y,b.angle,1-sa*(1-(.38+.62*L.mn)))}
+  }else{
+    if(staticDirty)drawStatic();ctx.drawImage(SC,0,0);
+    for(const L of letters){if(L.st)continue;const b=L.body,p=b.position;if(p.y<-80||p.y>H+80)continue;drawLetter(ctx,L,p.x,p.y,b.angle)}
+  }
+  for(let i=fading.length-1;i>=0;i--){const f=fading[i],t=(now-f.t)/220;if(t>=1){fading.splice(i,1);continue}drawLetter(ctx,f.L,f.x,f.y-t*6,f.a,1-t)}
+  if(sel.size){ctx.strokeStyle=S.ink;ctx.globalAlpha=.55;ctx.lineWidth=1;
+    for(const L of sel){const b=L.body,c=Math.cos(b.angle),s=Math.sin(b.angle);ctx.setTransform(c*DPR,s*DPR,-s*DPR,c*DPR,b.position.x*DPR,b.position.y*DPR);ctx.strokeRect(-L.w/2-3-L.off.x,-L.h/2-3-L.off.y,L.w+6,L.h+6)}
+    ctx.globalAlpha=1}
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  if(marquee){ctx.strokeStyle=S.ink;ctx.globalAlpha=.6;ctx.setLineDash([4,4]);ctx.lineWidth=1;ctx.strokeRect(Math.min(marquee.x0,marquee.x1)+.5,Math.min(marquee.y0,marquee.y1)+.5,Math.abs(marquee.x1-marquee.x0),Math.abs(marquee.y1-marquee.y0));ctx.setLineDash([]);ctx.globalAlpha=1}
+  if(started&&stage===1){
+    const cx=caretX(0);
+    if(comp){ctx.font=fontStr(S);ctx.fillStyle=S.ink;ctx.globalAlpha=.45;ctx.fillText(comp,cx,pen.y);ctx.globalAlpha=1}
+    if(document.activeElement===ta&&(now%1060<620||comp)){ctx.fillStyle=S.ink;ctx.globalAlpha=.8;
+      const k=cx+(comp?ctx.measureText(comp).width+2:0);ctx.fillRect(Math.round(k),Math.round(pen.y-S.size*.82),1,Math.round(S.size*1.05));ctx.globalAlpha=1}
+  }
+  if(waves.length){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.strokeStyle=S.ink;ctx.lineWidth=1;
+    for(const w of waves){ctx.globalAlpha=.18*(1-w.r/w.max);ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,Math.PI*2);ctx.stroke()}ctx.globalAlpha=1}
+  cursor(now);
+}
+
+/* ---------- loop: fixed 60 Hz physics, freeze old resting letters to keep big piles light ---------- */
+let last=performance.now(),acc=0,frameN=0;
+function freezeOld(){
+  let live=0;for(const L of letters)if(!L.frozen)live++;
+  if(live<=S.liveMax)return;
+  for(const L of letters){if(live<=S.liveMax*.85)break;
+    if(!L.frozen&&L.body.isSleeping&&!sel.has(L)){Body.setStatic(L.body,true);L.frozen=true;live--}}
+}
+function frame(now){
+  const dt=Math.min(now-last,100);last=now;acc+=dt;
+  if(M.on){if(M.fresh){M.lx=M.x;M.ly=M.y;M.fresh=false}
+    const k=Math.max(dt/STEP,.5);M.vx=M.vx*.35+(M.x-M.lx)/k*.65;M.vy=M.vy*.35+(M.y-M.ly)/k*.65;M.lx=M.x;M.ly=M.y}else{M.vx*=.7;M.vy*=.7}
+  let n=Math.round(acc/STEP);if(n>3){n=3;acc=0}else acc-=n*STEP;
+  const physics=stage===1||exp==='mountain'||!exp;
+  if(physics)for(let i=0;i<n;i++)Engine.update(engine,STEP);else for(let i=0;i<n;i++)labStep();
+  if(split||S.showWeight)sa=Math.min(1,sa+.04);else if(sa>0){sa=Math.max(0,sa-.02);if(!sa)staticDirty=true}
+  if(++frameN%60===0&&!split&&physics)freezeOld();
+  if(physics)draw(now);else drawLab(now);requestAnimationFrame(frame);
+}
+
+/* ---------- layout ---------- */
+function size(){
+  W=innerWidth;H=innerHeight;const d=Math.min(devicePixelRatio||1,2);
+  if(d!==DPR){DPR=d;sprites=new Map()}
+  cv.width=SC.width=Math.round(W*DPR);cv.height=SC.height=Math.round(H*DPR);
+  placeWalls();
+  for(const L of letters){const b=L.body,p=b.position,hx=L.w/2+1;
+    if(p.x>W-hx||p.x<hx||p.y>H){unfreeze(L);Body.setPosition(b,{x:clamp(p.x,hx,W-hx),y:Math.min(p.y,H-L.h/2-1)})}
+    wake(b)}
+  pen.y=clamp(pen.y,70,H-40);staticDirty=true;moveTA();
+  if(stage===2&&exp&&exp!=='mountain'){const pos=currentPos(),tk=tokens();P=exp==='wall'?layWall(tk,pos):exp==='void'?layVoid(tk,pos):layVortex(tk,pos)}
+  if(labOpen)drawPreviews(performance.now(),true);
+}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(size,100)});
+
+/* ---------- toolbar ---------- */
+const tip=$('tip');
+function showTip(el,text){const r=el.getBoundingClientRect();tip.textContent=text;tip.style.left=(r.left+r.width/2)+'px';tip.style.top=(r.bottom+10)+'px';tip.style.transform='translateX(-50%)';tip.classList.add('on')}
+document.querySelectorAll('#bar [data-tip]').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{if(el.getAttribute('aria-expanded')!=='true'&&!el.classList.contains('arm'))showTip(el,el.dataset.tip)});
+  el.addEventListener('mouseleave',()=>{if(!el.classList.contains('arm'))tip.classList.remove('on')});
+});
+/* one open/close path for every dropdown menu and panel */
+let openId=null;
+function openPanel(id,btn){
+  const was=openId===id;closePanels();if(was)return;
+  const p=$(id),r=btn.getBoundingClientRect();tip.classList.remove('on');
+  p.classList.add('on');const pw=p.offsetWidth;
+  p.style.left=clamp(r.left-4,8,W-pw-8)+'px';p.style.top=(r.bottom+8)+'px';
+  btn.setAttribute('aria-expanded','true');openId=id;
+  const f=p.querySelector('.mi[aria-checked=true]')||p.querySelector('.mi,button,input');if(f)f.focus({preventScroll:true});
+}
+function closePanels(){
+  document.querySelectorAll('.menu.on,.pop.on').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('[data-menu]').forEach(b=>b.setAttribute('aria-expanded','false'));openId=null;
+}
+const afterUI=()=>{closePanels();focusTA()};
+document.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.menu,b)));
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.menu,.pop,[data-menu]'))closePanels()});
+function menuKeys(e){   // arrow keys move inside an open menu; nothing reaches the canvas
+  const p=openId&&$(openId);if(!p)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    const items=[...p.querySelectorAll('.mi')];if(!items.length)return;e.preventDefault();
+    const i=items.indexOf(document.activeElement);items[(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();
+  }
+}
+
+/* 2–6 + extra tools */
+const EXTRA=['blast','vortex','wave'];
+function setTool(t){
+  S.tool=t;
+  document.querySelectorAll('.tool').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+  $('addb').setAttribute('aria-pressed',EXTRA.includes(t));
+  document.querySelectorAll('#m-add .mi').forEach(m=>m.setAttribute('aria-checked',m.dataset.t===t));
+  if(t!=='select')sel.clear();cv.style.cursor=t==='select'?'default':'none';
+}
+document.querySelectorAll('.tool').forEach(b=>b.addEventListener('click',()=>{setTool(b.dataset.t);focusTA()}));
+document.querySelectorAll('#m-add .mi').forEach(m=>m.addEventListener('click',()=>{setTool(m.dataset.t);afterUI()}));
+
+/* 1 new document */
+document.querySelectorAll('#m-new .mi').forEach(m=>m.addEventListener('click',()=>{
+  const a=m.dataset.act;closePanels();
+  if(a==='new'){clearAll();replayIntro()}
+  else if(a==='clear'){clearAll();toast('캔버스를 비웠습니다')}
+  else if(a==='defaults'){resetSettings();toast('도구 설정을 기본값으로 되돌렸습니다 · 글자는 그대로입니다')}
+  focusTA();
+}));
+
+/* 7 expression: physical behaviour of the letters */
+function setBehavior(k){
+  S.behavior=k;const B=BEHAV[k];
+  for(const L of letters){const b=L.body;b.friction=B.f;b.frictionStatic=B.fs;b.restitution=B.r;b.frictionAir=baseAir(L);unfreeze(L);wake(b)}
+  if(k==='bouncy')for(const L of letters){const b=L.body,p=2+Math.random()*4;Body.setVelocity(b,{x:b.velocity.x-S.gdir.x*p,y:b.velocity.y-S.gdir.y*p})}
+  document.querySelectorAll('#m-expr .mi').forEach(m=>m.setAttribute('aria-checked',m.dataset.b===k));
+  $('exprb').setAttribute('aria-pressed',k!=='normal');
+}
+document.querySelectorAll('#m-expr .mi').forEach(m=>m.addEventListener('click',()=>{setBehavior(m.dataset.b);afterUI()}));
+
+/* 8–10 font family, size, weight (new letters only; their collision shapes are built from these) */
+$('m-font').innerHTML=Object.keys(FONTS).map(k=>`<button class="mi" role="menuitemradio" data-f="${k}" aria-checked="false" style="font-family:${FONTS[k].replace(/"/g,"'")}">${FONT_NAMES[k]}<i class="ck"></i></button>`).join('');
+function setFont(k){S.font=k;$('fontl').textContent=FONT_NAMES[k];document.querySelectorAll('#m-font .mi').forEach(m=>m.setAttribute('aria-checked',m.dataset.f===k))}
+document.querySelectorAll('#m-font .mi').forEach(m=>m.addEventListener('click',()=>{setFont(m.dataset.f);afterUI()}));
+$('m-size').innerHTML=SIZES.map(v=>`<button class="mi" role="menuitemradio" data-s="${v}" aria-checked="false" style="font-family:'IBM Plex Mono',monospace">${v}<i class="ck"></i></button>`).join('');
+function setSize(v){S.size=v;$('sizel').textContent=v;document.querySelectorAll('#m-size .mi').forEach(m=>m.setAttribute('aria-checked',+m.dataset.s===v));moveTA()}
+document.querySelectorAll('#m-size .mi').forEach(m=>m.addEventListener('click',()=>{setSize(+m.dataset.s);afterUI()}));
+function setWeight(w){S.weight=w;$('bold').setAttribute('aria-pressed',w===700)}
+$('bold').addEventListener('click',()=>{setWeight(S.weight===700?400:700);focusTA()});
+
+/* 11–13 alignment of the spawn point */
+function setAlign(a){S.align=a;pen.lineW=0;pen.ox=null;document.querySelectorAll('.al').forEach(x=>x.setAttribute('aria-pressed',x.dataset.a===a));moveTA()}
+document.querySelectorAll('.al').forEach(b=>b.addEventListener('click',()=>{setAlign(b.dataset.a);focusTA()}));
+
+/* 14 colours */
+function lum(hex){const n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;return .2126*r+.7152*g+.0722*b}
+function setColors(bg,ink){
+  S.bg=bg;S.ink=ink;$('cbg').value=bg.toLowerCase();$('cink').value=ink.toLowerCase();
+  const root=document.documentElement.style,dark=lum(bg)<.45,n=parseInt(ink.slice(1),16);
+  root.setProperty('--bg',bg);root.setProperty('--ink',ink);
+  root.setProperty('--soft',`rgba(${n>>16&255},${n>>8&255},${n&255},.55)`);
+  root.setProperty('--glow',`rgba(${n>>16&255},${n>>8&255},${n&255},${dark?.05:.035})`);
+  root.setProperty('--vig',dark?'rgba(0,0,0,.55)':'rgba(0,0,0,.07)');
+  resetSprites();
+}
+$('cbg').addEventListener('input',e=>setColors(e.target.value,S.ink));
+$('cink').addEventListener('input',e=>setColors(S.bg,e.target.value));
+document.querySelectorAll('.sw button').forEach(b=>b.addEventListener('click',()=>setColors(b.dataset.bg,b.dataset.ink)));
+
+/* 16 ink weight */
+function setShowWeight(on){S.showWeight=on;if(on&&!inkMode)analyzeInk();$('m-ink').querySelector('[data-ink=show]').setAttribute('aria-checked',on);syncInkBtn()}
+function syncInkBtn(){$('inkb').setAttribute('aria-pressed',!!split||S.showWeight);$('scale').classList.toggle('on',!!split||S.showWeight)}
+document.querySelectorAll('#m-ink .mi').forEach(m=>m.addEventListener('click',()=>{
+  const a=m.dataset.ink;
+  if(a==='split'){afterUI();if(!letters.length){toast('먼저 글자를 입력해 주세요');return}massSplit()}
+  else if(a==='show'){setShowWeight(!S.showWeight);afterUI()}
+  else if(a==='reset'){resetInk();afterUI();toast('모든 글자가 같은 밀도로 돌아왔습니다')}
+}));
+
+/* 17 gravity */
+const GDIR={down:{x:0,y:1},up:{x:0,y:-1},left:{x:-1,y:0},right:{x:1,y:0}};
+function syncGravBtn(){$('gravb').setAttribute('aria-pressed',S.zeroG||S.gdirKey!=='down')}
+function setGravityDir(k){S.gdirKey=k;S.gdir=GDIR[k];document.querySelectorAll('#gdir button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gd===k));applyGravity();syncGravBtn()}
+document.querySelectorAll('#gdir button').forEach(b=>b.addEventListener('click',()=>setGravityDir(b.dataset.gd)));
+function setGravity(v){S.gravity=v;$('gr').value=v;$('gv').textContent=v.toFixed(2);applyGravity()}
+$('gr').addEventListener('input',e=>setGravity(+e.target.value));
+function setZeroG(on){S.zeroG=on;const b=$('zg');b.setAttribute('aria-pressed',on);b.textContent=on?'켜짐':'끄기';applyGravity();syncGravBtn();
+  if(on)for(const L of letters)Body.setVelocity(L.body,{x:L.body.velocity.x+(Math.random()-.5)*.8,y:L.body.velocity.y+(Math.random()-.5)*1.2-S.gdir.y*.6})}
+$('zg').addEventListener('click',()=>setZeroG(!S.zeroG));
+
+/* 18 clear */
+let armT=null;
+$('trashb').addEventListener('click',e=>{
+  const b=e.currentTarget;if(!letters.length){focusTA();return}
+  if(!b.classList.contains('arm')){b.classList.add('arm');showTip(b,'한 번 더 누르면 모든 글자가 지워집니다');
+    armT=setTimeout(()=>{b.classList.remove('arm');tip.classList.remove('on')},2400);return}
+  clearTimeout(armT);b.classList.remove('arm');tip.classList.remove('on');clearAll();toast('캔버스를 비웠습니다');focusTA();
+});
+
+/* 19 simulation settings */
+const QUAL={fast:[4,3],balanced:[6,4],precise:[10,8]};
+function setQuality(q){S.quality=q;engine.positionIterations=QUAL[q][0];engine.velocityIterations=QUAL[q][1];document.querySelectorAll('#qual button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===q))}
+document.querySelectorAll('#qual button').forEach(b=>b.addEventListener('click',()=>setQuality(b.dataset.q)));
+function setRadius(v){S.radius=v;$('rad').value=v;$('radv').textContent=v.toFixed(2)+'×'}
+$('rad').addEventListener('input',e=>setRadius(+e.target.value));
+function setLive(v){S.liveMax=v;$('live').value=v;$('livev').textContent=v}
+$('live').addEventListener('input',e=>setLive(+e.target.value));
+function setLight(on){S.light=on;const b=$('lightb');b.setAttribute('aria-pressed',on);b.textContent=on?'켜짐':'끄기';$('light').style.display=on?'':'none'}
+$('lightb').addEventListener('click',()=>setLight(!S.light));
+
+/* reset every toolbar setting, never the letters */
+function resetSettings(){
+  setFont(DEF.font);setSize(DEF.size);setWeight(400);setAlign('left');setColors('#0B0B0D','#F5F5F2');setBehavior('normal');
+  setZeroG(false);setGravity(1);setGravityDir('down');setQuality('balanced');setRadius(1);setLive(900);setLight(true);setShowWeight(false);setTool('type');
+}
+
+let toastT=null;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+$('nx').addEventListener('click',()=>{
+  if(!letters.length)return;
+  const snap=api.snapshot();api.handoff=snap;
+  dispatchEvent(new CustomEvent('typematter:next',{detail:snap}));
+  enterLab();
+});
+
+/* ---------- Stage 2: TYPE LAB — four experiments with the very same letters ----------
+   Mountain moves the real Matter.js bodies. Wall, Void and Vortex use light spring particles,
+   each one pointing at the same letter record (id, char, font, weight) from stage 1.
+   Positions are handed back and forth, so every move continues from where the letters are. */
+let stage=1,exp=null,labOpen=false,P=[],expT=0,prevTool='type',savedColors=null,mt=null;
+let bgFrom=[0,0,0],bgTo=[0,0,0],bgT=1;
+const V={I:1,dir:1,dirS:1,vc:1,cx:0,cy:0,rIn:30,rOut:300};
+let downT=0,downX=0,downY=0;
+const EXP={
+  wall:{name:'TEXT WALL',hint:'마우스를 가까이 가져가면 벽이 살짝 흔들립니다'},
+  mountain:{name:'TEXT MOUNTAIN',hint:'움직여서 밀기 · 클릭하면 무너뜨리기'},
+  void:{name:'TEXT VOID',hint:'마우스 주위로 어두운 구멍이 열립니다 · 빠르게 그으면 글자가 흐릅니다'},
+  vortex:{name:'TEXT VORTEX',hint:'빠르게 움직이면 빨라지고 · 누르고 있으면 조여들고 · 클릭하면 방향이 바뀝니다'}};
+const ORDER=['wall','mountain','void','vortex'];
+const hex2rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]};
+const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+function curBg(){return bgT<1?bgFrom.map((v,i)=>Math.round(v+(bgTo[i]-v)*ease(bgT))):hex2rgb(S.bg)}
+function fadeBg(to){bgFrom=curBg();bgTo=hex2rgb(to);bgT=0}
+function bgFill(){if(bgT<1){bgT=Math.min(1,bgT+.022);return`rgb(${curBg().join(',')})`}return S.bg}
+
+function glyphCenter(L){const b=L.body,c=Math.cos(b.angle),s=Math.sin(b.angle),o=L.off;return{x:b.position.x-(o.x*c-o.y*s),y:b.position.y-(o.x*s+o.y*c),a:b.angle,vx:b.velocity.x,vy:b.velocity.y}}
+function currentPos(){   // where every original letter is right now
+  const m=new Map();
+  if(exp&&exp!=='mountain')for(const p of P)if(!p.copy)m.set(p.L.id,{x:p.x,y:p.y,a:p.a,vx:p.vx,vy:p.vy});
+  for(const L of letters)if(!m.has(L.id))m.set(L.id,glyphCenter(L));
+  return m;
+}
+function syncBodies(){   // give the particles' positions back to the physics bodies
+  const m=currentPos();
+  for(const L of letters){const q=m.get(L.id),b=L.body;if(!q)continue;unfreeze(L);
+    Body.setAngle(b,q.a);const c=Math.cos(q.a),s=Math.sin(q.a),o=L.off;
+    Body.setPosition(b,{x:clamp(q.x+(o.x*c-o.y*s),L.w/2+1,W-L.w/2-1),y:clamp(q.y+(o.x*s+o.y*c),L.h/2+1,H-L.h/2-1)});
+    Body.setVelocity(b,{x:clamp(q.vx||0,-20,20),y:clamp(q.vy||0,-20,20)});Body.setAngularVelocity(b,0);wake(b)}
+  staticDirty=true;
+}
+function tokens(){   // the typed text in order: letter records, null for a space or line break
+  const byId=new Map(letters.map(L=>[L.id,L])),t=[],seen=new Set();
+  for(const e of seq){if(e.t==='c'){if(e.erased)continue;const L=byId.get(e.id);if(L&&!seen.has(L.id)){t.push(L);seen.add(L.id)}}else if(t.length&&t[t.length-1]!==null)t.push(null)}
+  for(const L of letters)if(!seen.has(L.id))t.push(L);
+  return t;
+}
+const stOf=(L,size)=>({font:L.style.font,size:Math.max(7,Math.round(size)),weight:L.style.weight});
+function mk(L,st,q,copy){return{L,ch:L.char,st,x:q.x,y:q.y,a:q.a||0,vx:q.vx||0,vy:q.vy||0,va:0,hx:q.x,hy:q.y,ha:0,alpha:copy?0:1,ta:1,delay:0,copy:!!copy,sp:Math.random()*2-1,r:0,th:0,ph:0}}
+
+/* WALL: one dense, justified block of the text against the right edge */
+function flowText(tk,s,width){
+  const lh=s*.96,lines=[[]];let x=0;
+  for(const L of tk){
+    if(!L){if(x>0)x+=s*.25;continue}
+    const st=stOf(L,s),sp=sprite(L.char,st),adv=sp.adv*.96;
+    if(x+adv>width&&lines[lines.length-1].length){lines.push([]);x=0}
+    lines[lines.length-1].push({L,st,cx:x+(sp.r-sp.l)/2,adv,dy:(sp.d-sp.a)/2});x+=adv;
+  }
+  const items=[];
+  lines.forEach((ln,i)=>{if(!ln.length)return;const last=ln[ln.length-1],wid=last.cx+last.adv/2,k=i<lines.length-1&&wid>width*.55?width/wid:1;
+    for(const it of ln)items.push({L:it.L,st:it.st,x:it.cx*k,y:s*.8+i*lh+it.dy})});
+  return{items,h:lines.length*lh+s*.2};
+}
+function layWall(tk,pos){
+  const n=Math.max(1,letters.length),m=Math.max(20,W*.035),colW=Math.min(W*(W>H?.3:.5),W-2*m),avail=H-2*m-50;
+  let s=clamp(Math.sqrt(colW*avail/(n*.58)),9,150),res=flowText(tk,s,colW);
+  for(let k=0;k<16&&res.h>avail&&s>9;k++){s*=.93;res=flowText(tk,s,colW)}
+  const x0=W-m-colW,y0=m+50+(avail-res.h)/2;
+  return res.items.map((it,i)=>{const p=mk(it.L,it.st,pos.get(it.L.id),false);p.hx=x0+it.x;p.hy=y0+it.y;p.ha=0;p.delay=Math.min(70,i*.3);return p});
+}
+/* VOID: the text repeated line after line until the screen is full; the originals come first, copies spill out of them */
+function layVoid(tk,pos){
+  if(tk.length&&tk[tk.length-1]!==null)tk=tk.concat([null]);   // a space between repeats
+  const n=Math.max(1,letters.length),out=[],placed=new Set(),T=tk.length;
+  let fs=clamp(Math.min(Math.sqrt(W*H/(n*1.25*.8)),18),7,22);
+  while((W/(fs*.55))*(H/(fs*1.42))>7000)fs+=.5;
+  const lh=fs*1.42;let i=0,guard=0;
+  for(let y=lh*.75;y<H+lh*.5;y+=lh){let x=0;
+    while(x<W+fs&&guard++<20000){const L=tk[i%T];i++;
+      if(!L){x+=fs*.3;continue}
+      const st=stOf(L,fs),sp=sprite(L.char,st),copy=placed.has(L.id);placed.add(L.id);
+      const src=pos.get(L.id),q=copy?{x:src.x+(Math.random()-.5)*30,y:src.y+(Math.random()-.5)*30,a:src.a}:src;
+      const p=mk(L,st,q,copy);p.hx=x+(sp.r-sp.l)/2;p.hy=y+(sp.d-sp.a)/2;p.ha=0;
+      p.delay=copy?Math.min(120,(i/T)*5+Math.random()*28):Math.random()*8;out.push(p);x+=sp.adv}}
+  for(const L of letters)if(!placed.has(L.id)){const q=pos.get(L.id),p=mk(L,stOf(L,fs),q,false);p.hx=Math.random()*W;p.hy=Math.random()*H;out.push(p)}
+  return out;
+}
+/* VORTEX: the text follows one Archimedean spiral, outside in, every letter turned along the curve */
+function layVortex(tk,pos){
+  const mn=Math.min(W,H),rIn=Math.max(26,mn*.05);let rOut=mn*.46;
+  const avg=letters.reduce((s,L)=>s+L.style.size,0)/Math.max(1,letters.length);
+  const len=f=>tk.reduce((s,L)=>s+(L?sprite(L.char,stOf(L,L.style.size*f)).adv*1.08:avg*f*.3),0);
+  let sc=1,Lt=len(1),g=Math.PI*(rOut*rOut-rIn*rIn)/Lt;
+  for(let k=0;k<10&&g<avg*sc*1.15&&sc>.15;k++){sc*=.86;Lt=len(sc);g=Math.PI*(rOut*rOut-rIn*rIn)/Lt}
+  for(let k=0;k<8&&g>avg*sc*2.6&&sc<2.4;k++){sc*=1.15;Lt=len(sc);g=Math.PI*(rOut*rOut-rIn*rIn)/Lt}   // a short text grows to fill the vortex
+  if(g>avg*sc*2.4){g=avg*sc*2.4;rOut=Math.sqrt(Lt*g/Math.PI+rIn*rIn)}
+  V.rIn=rIn;V.rOut=rOut;V.cx=W/2;V.cy=H/2;V.I=1;V.vc=1;V.dir=V.dirS=1;
+  const b=g/(2*Math.PI),out=[];let th=0,r=rOut,i=0;
+  for(const L of tk){
+    const st=L?stOf(L,L.style.size*sc):null,adv=L?sprite(L.char,st).adv*1.08:avg*sc*.3,half=adv/2;
+    th+=half/Math.max(r,rIn);r=Math.max(rIn,rOut-b*th);
+    if(L){const p=mk(L,st,pos.get(L.id),false);p.r=r;p.th=th;p.delay=Math.min(80,i++*.25);
+      p.hx=V.cx+r*Math.cos(th);p.hy=V.cy+r*Math.sin(th);p.ha=th+Math.PI/2;out.push(p)}
+    th+=half/Math.max(r,rIn);r=Math.max(rIn,rOut-b*th);
+  }
+  return out;
+}
+/* MOUNTAIN: real bodies lift into a cloud, then gravity and a gentle funnel pile them into a peak */
+function startMountain(){
+  setTool('hand');mt={t:0};engine.gravity.x=0;engine.gravity.y=0;
+  for(const L of letters){const b=L.body;unfreeze(L);wake(b);b.frictionAir=.045;
+    const tx=W/2+(Math.random()-.5)*Math.min(W*.55,760),ty=H*.16+Math.random()*H*.3;
+    Body.setVelocity(b,{x:clamp((tx-b.position.x)*.05,-28,28),y:clamp((ty-b.position.y)*.05,-28,28)});Body.setAngularVelocity(b,(Math.random()-.5)*.16)}
+}
+function mountainStep(){
+  const t=++mt.t;
+  if(t===60){engine.gravity.x=0;engine.gravity.y=Math.max(S.gravity,.7);for(const L of letters)L.body.frictionAir=baseAir(L)}
+  if(t>60&&t<300){const f=(1-(t-60)/240)*.1;
+    for(const L of letters){const b=L.body;if(b.isSleeping||b.isStatic)continue;Body.setVelocity(b,{x:b.velocity.x-(b.position.x-W/2)/(W/2)*f,y:b.velocity.y})}}
+  if(t>=300)mt=null;
+}
+
+/* ---- moving between screens ---- */
+function setColorsVoid(on){
+  if(on&&!savedColors){savedColors={bg:S.bg,ink:S.ink};fadeBg('#000000');setColors('#000000','#FFFFFF')}
+  else if(!on&&savedColors){fadeBg(savedColors.bg);setColors(savedColors.bg,savedColors.ink);savedColors=null}
+}
+function startExp(k){
+  const pos=currentPos(),prev=exp;
+  closeLab();
+  if(prev==='mountain'&&k!=='mountain'){mt=null;applyGravityQuiet();for(const L of letters)L.body.frictionAir=baseAir(L)}
+  setColorsVoid(k==='void');
+  exp=k;expT=0;
+  if(k==='mountain'){if(prev&&prev!=='mountain')syncBodies();P=[];startMountain()}
+  else{const tk=tokens();P=k==='wall'?layWall(tk,pos):k==='void'?layVoid(tk,pos):layVortex(tk,pos)}
+  $('hudName').textContent=EXP[k].name;
+  flash(EXP[k].name);
+  const h=$('hint');h.textContent=EXP[k].hint;h.classList.add('on');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('on'),6000);
+}
+function flash(text){
+  const f=$('flash');f.classList.remove('go');f.innerHTML=[...text].map(c=>c===' '?'<span class="sp"> </span>':`<span>${c}</span>`).join('');
+  f.querySelectorAll('span').forEach((s,i)=>s.style.animationDelay=(i*.04)+'s');f.offsetHeight;f.classList.add('go');
+}
+function buildLabTitle(){$('labTitle').innerHTML=[...'TYPE LAB'].map((c,i)=>c===' '?'<span class="sp"> </span>':`<span style="animation-delay:${.05+i*.06}s">${c}</span>`).join('')}
+function enterLab(){
+  if(!letters.length)return;
+  if(stage===1)prevTool=S.tool;
+  stage=2;closePanels();sel.clear();drag=null;marquee=null;ta.blur();tip.classList.remove('on');
+  const txt=api.text().replace(/\s+/g,' ').trim();
+  $('labText').textContent='“'+(txt.length>150?txt.slice(0,150)+'…':txt)+'”';
+  $('labFoot').textContent=`당신이 쓴 글자 ${letters.length.toLocaleString('ko-KR')}개 · 새 글자는 만들지 않습니다`;
+  buildLabTitle();document.body.classList.remove('labopen');document.body.offsetHeight;
+  document.body.classList.add('stage2','labopen');labOpen=true;
+  requestAnimationFrame(()=>{drawPreviews(performance.now(),true);previewLoop()});
+  setTimeout(()=>{if(labOpen){const c=document.querySelector(exp?`.card[data-exp=${exp}]`:'.card');if(c)c.focus({preventScroll:true})}},700);
+}
+function closeLab(){labOpen=false;document.body.classList.remove('labopen')}
+function backToWrite(){
+  if(exp==='void')setColorsVoid(false);
+  if(exp&&exp!=='mountain')syncBodies();
+  exp=null;P=[];mt=null;closeLab();stage=1;
+  for(const L of letters){L.body.frictionAir=baseAir(L);wake(L.body)}
+  applyGravityQuiet();setTool(prevTool);document.body.classList.remove('stage2');staticDirty=true;focusTA();
+}
+document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>startExp(c.dataset.exp)));
+$('toWrite').addEventListener('click',backToWrite);
+$('toLab').addEventListener('click',enterLab);
+
+/* ---- live card previews, drawn with the user's own letters ---- */
+let hoverKind=null,prevRAF=0;
+document.querySelectorAll('.card').forEach(c=>{
+  c.addEventListener('mouseenter',()=>hoverKind=c.dataset.exp);c.addEventListener('focus',()=>hoverKind=c.dataset.exp);
+  c.addEventListener('mouseleave',()=>{if(hoverKind===c.dataset.exp)hoverKind=null});c.addEventListener('blur',()=>{if(hoverKind===c.dataset.exp)hoverKind=null});
+});
+function prevRng(seed){return()=>{seed=(seed*16807)%2147483647;return seed/2147483647}}
+function drawPreview(cnv,kind,t){
+  const w=cnv.clientWidth,h=cnv.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,2);
+  if(cnv.width!==Math.round(w*d)){cnv.width=Math.round(w*d);cnv.height=Math.round(h*d)}
+  const c=cnv.getContext('2d'),ch=letters.map(L=>L.char),n=ch.length||1,fam=FONTS[(letters[0]||{style:{font:'open'}}).style.font];
+  const dark=kind==='void'||savedColors;c.setTransform(d,0,0,d,0,0);
+  c.fillStyle=kind==='void'?'#000':(savedColors?savedColors.bg:S.bg);c.fillRect(0,0,w,h);
+  c.fillStyle=kind==='void'?'#fff':(savedColors?savedColors.ink:S.ink);c.textAlign='center';c.textBaseline='middle';
+  if(kind==='wall'){
+    const cw=w*.4,fs=clamp(Math.sqrt(cw*h*.82/(n*.62)),4,40),cpr=Math.max(1,Math.floor(cw/(fs*.62))),rows=Math.ceil(n/cpr),y0=(h-rows*fs*.96)/2+fs*.5;
+    c.font=`${fs}px ${fam}`;
+    for(let i=0;i<n;i++){const col=i%cpr,row=(i/cpr)|0;c.fillText(ch[i],w-10-cw+(col+.5)*cw/cpr+Math.sin(t*.003+row*.6)*fs*.06,y0+row*fs*.96)}
+  }else if(kind==='mountain'){
+    const r=prevRng(7),fs=clamp(Math.sqrt(w*h*.3/(n*.7)),4,34);c.font=`${fs}px ${fam}`;
+    let i=0,row=0;const base=w*.86,step=fs*.72;
+    while(i<n&&row<400){const rw=Math.max(step,base*(1-row*step*.9/(h*.8))),cnt=Math.max(1,Math.floor(rw/step));
+      for(let k=0;k<cnt&&i<n;k++,i++){c.save();c.translate(w/2-rw/2+(k+.5)*rw/cnt,h-fs*.6-row*fs*.78+Math.sin(t*.002+i)*.6);c.rotate((r()-.5)*1.6);c.fillText(ch[i],0,0);c.restore()}row++}
+  }else if(kind==='void'){
+    const fs=8.5,lh=fs*1.45,hx=w/2+Math.cos(t*.0011)*w*.18,hy=h/2+Math.sin(t*.0014)*h*.14,R=w*.2;c.font=`${fs}px ${fam}`;let i=0;
+    for(let y=lh*.7;y<h;y+=lh)for(let x=fs*.35;x<w;x+=fs*.58){const dx=x-hx,dy=y-hy,dd=Math.hypot(dx,dy)+.01;
+      let px=x,py=y;if(dd<R){const k=R+(R-dd)*.18;px=hx+dx/dd*k;py=hy+dy/dd*k}c.fillText(ch[i++%n],px,py)}
+  }else{
+    const cx=w/2,cy=h/2,rO=Math.min(w,h)*.44,rI=rO*.1,L=Math.PI*(rO*rO-rI*rI),fs=clamp(Math.sqrt(L/(n*1.5)),4,30),g=fs*1.25,b=g/(2*Math.PI);
+    c.font=`${fs}px ${fam}`;let th=0,rr=rO;const rot=t*.0006;
+    for(let i=0;i<n&&rr>rI;i++){th+=fs*.6/rr;rr=rO-b*th;const a=th+rot*Math.sqrt(rO/Math.max(rr,rI));c.save();c.translate(cx+rr*Math.cos(a),cy+rr*Math.sin(a));c.rotate(a+Math.PI/2);c.fillText(ch[i],0,0);c.restore()}
+  }
+}
+function drawPreviews(t,all){document.querySelectorAll('.card').forEach(c=>{if(all||c.dataset.exp===hoverKind)drawPreview(c.querySelector('canvas'),c.dataset.exp,t)})}
+function previewLoop(){cancelAnimationFrame(prevRAF);const f=now=>{if(!labOpen)return;if(hoverKind)drawPreviews(now,false);prevRAF=requestAnimationFrame(f)};prevRAF=requestAnimationFrame(f)}
+
+/* ---- particle simulation for Wall / Void / Vortex ---- */
+function labStep(){
+  expT++;
+  const on=M.on&&!labOpen,mx=M.x,my=M.y,mvs=Math.hypot(M.vx,M.vy);
+  let R=0,push=0,flow=0,k=.05,fr=.85;
+  if(exp==='wall'){R=clamp(Math.min(W,H)*.1,60,110)*S.radius;push=.05;flow=.18;k=.06;fr=.84}
+  else if(exp==='void'){R=clamp(Math.min(W,H)*.15,90,170)*S.radius;push=.2;flow=.55;k=.02;fr=.92}
+  else if(exp==='vortex'){R=60*S.radius;push=.08;flow=.1;k=.1;fr=.8;
+    V.I+=((1+Math.min(mvs*.12,3)+(M.down&&on?3.5:0))-V.I)*.04;V.dirS+=(V.dir-V.dirS)*.03;V.vc+=((M.down&&on?.55:1)-V.vc)*.05;
+    const tx=on?W/2+(mx-W/2)*.12:W/2,ty=on?H/2+(my-H/2)*.12:H/2;V.cx+=(tx-V.cx)*.05;V.cy+=(ty-V.cy)*.05}
+  const RM=R*1.6,R2=RM*RM;
+  for(const p of P){
+    if(p.alpha!==p.ta)p.alpha=Math.abs(p.ta-p.alpha)<.01?p.ta:p.alpha+(p.ta-p.alpha)*.05;
+    if(p.delay>0){p.delay--;continue}
+    if(exp==='vortex'){p.ph+=.0065*V.dirS*V.I*Math.sqrt(V.rOut/Math.max(p.r,V.rIn));const th=p.th+p.ph,rr=p.r*V.vc;
+      p.hx=V.cx+rr*Math.cos(th);p.hy=V.cy+rr*Math.sin(th);p.ha=th+Math.PI/2}
+    let vx=p.vx+(p.hx-p.x)*k,vy=p.vy+(p.hy-p.y)*k;
+    if(on){const dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;
+      if(d2<R2){const d=Math.sqrt(d2)+.01,nx=dx/d,ny=dy/d;
+        if(d<R){const q=(R-d)*push*(.85+.3*Math.abs(p.sp));vx+=nx*q;vy+=ny*q;p.va+=p.sp*(1-d/R)*.03}
+        if(mvs>1.2){const t=1-d/RM,w=flow*t*t;vx+=(M.vx-vx)*w;vy+=(M.vy-vy)*w;p.va+=(dx*M.vy-dy*M.vx)/d*t*.003}}}
+    vx*=fr;vy*=fr;const s2=vx*vx+vy*vy;if(s2>1600){const s=40/Math.sqrt(s2);vx*=s;vy*=s}
+    p.vx=vx;p.vy=vy;p.x+=vx;p.y+=vy;
+    let da=p.ha-p.a;da-=Math.round(da/6.2832)*6.2832;p.va+=da*Math.max(k,.04)*.8;p.va*=.82;p.a+=p.va;
+    if(exp!=='vortex'&&Math.abs(p.a-p.ha)<.0015&&Math.abs(p.va)<.0005){p.a=p.ha;p.va=0}
+  }
+}
+function drawLab(now){
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=bgFill();ctx.fillRect(0,0,cv.width,cv.height);
+  let ga=1;ctx.globalAlpha=1;const CW=cv.width,CH=cv.height;
+  for(const p of P){   // upright letters: no transform needed
+    if(p.alpha<.01||p.a!==0)continue;const s=sprite(p.ch,p.st),x=p.x*DPR-s.c.width/2,y=p.y*DPR-s.c.height/2;
+    if(x<-s.c.width||x>CW||y<-s.c.height||y>CH)continue;if(p.alpha!==ga){ga=p.alpha;ctx.globalAlpha=ga}ctx.drawImage(s.c,x,y)}
+  for(const p of P){   // turning letters
+    if(p.alpha<.01||p.a===0)continue;const s=sprite(p.ch,p.st);if(p.x<-80||p.x>W+80||p.y<-80||p.y>H+80)continue;
+    if(p.alpha!==ga){ga=p.alpha;ctx.globalAlpha=ga}const c=Math.cos(p.a),sn=Math.sin(p.a);ctx.setTransform(c,sn,-sn,c,p.x*DPR,p.y*DPR);ctx.drawImage(s.c,-s.c.width/2,-s.c.height/2)}
+  ctx.globalAlpha=1;
+  if(M.on&&!labOpen){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.strokeStyle=S.ink;ctx.lineWidth=1;ctx.beginPath();const q=M.down?7:5;
+    ctx.moveTo(M.x-q,M.y);ctx.lineTo(M.x+q,M.y);ctx.moveTo(M.x,M.y-q);ctx.lineTo(M.x,M.y+q);ctx.stroke()}
+}
+function labDown(e){
+  if(labOpen)return;
+  M.x=e.clientX;M.y=e.clientY;M.on=true;M.down=true;M.sw=Math.random()<.5?-1:1;M.fresh=e.pointerType!=='mouse';
+  downT=performance.now();downX=M.x;downY=M.y;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(exp==='mountain')burst(M.x,M.y);
+}
+
+/* ---------- public API: the same letters, with identity, style and motion, for later stages ---------- */
+const api={
+  letters,sequence:seq,engine,settings:S,handoff:null,
+  text:()=>seq.filter(e=>!(e.t==='c'&&e.erased)).map(e=>e.t==='c'?(letters.find(L=>L.id===e.id)||{}).char||'':e.t==='s'?' ':'\n').join(''),
+  snapshot(){
+    return{version:2,takenAt:new Date().toISOString(),viewport:{w:W,h:H},colors:{bg:S.bg,ink:S.ink},gravity:S.zeroG?0:S.gravity,gravityDir:S.gdirKey,behavior:S.behavior,text:api.text(),
+      sequence:seq.filter(e=>!(e.t==='c'&&e.erased)).map(e=>e.t==='c'?{type:'char',id:e.id}:{type:e.t==='s'?'space':'newline'}),
+      letters:letters.map(L=>{const b=L.body;return{id:L.id,char:L.char,seq:L.seq,line:L.line,createdAt:L.born,
+        font:L.style.font,fontFamily:FONTS[L.style.font],size:L.style.size,weight:L.style.weight,w:L.w,h:L.h,
+        x:b.position.x,y:b.position.y,angle:b.angle,vx:b.velocity.x,vy:b.velocity.y,av:b.angularVelocity,resting:L.st,
+        ink:L.ink,mass:b.mass,weight01:L.mn,parts:shape(L.char,L.style).parts.length}}),inkWeight:inkMode};
+  },
+  restore(snap){
+    clearAll();
+    for(const s of snap.letters){const st={font:s.font,size:s.size,weight:s.weight},body=makeBody(s.char,st,s.x,s.y,0);
+      Body.setPosition(body,{x:s.x,y:s.y});Body.setAngle(body,s.angle||0);Body.setVelocity(body,{x:s.vx||0,y:s.vy||0});Body.setAngularVelocity(body,s.av||0);
+      const L=letterFrom(body,{id:s.id,char:s.char,seq:s.seq,line:s.line,born:s.createdAt,w:s.w,h:s.h,style:st});
+      Composite.add(world,body);letters.push(L)}
+    for(const e of snap.sequence)seq.push(e.type==='char'?{t:'c',id:e.id,pen:{...pen}}:{t:e.type==='space'?'s':'n',pen:{...pen}});
+    nextId=letters.reduce((m,L)=>Math.max(m,L.id),0)+1;begin();count();
+  }
+};
+window.TypeMatter=api;
+
+setFont(S.font);setSize(S.size);size();count();setTool('type');requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
